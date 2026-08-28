@@ -1,0 +1,55 @@
+---
+description: Al crear endpoints nuevos, actualizar siempre la documentación de la API
+globs: src/**/*
+alwaysApply: true
+---
+
+# Documentación de endpoints
+
+Cada vez que crees o modifiques un endpoint en este proyecto, **debes actualizar la documentación** en estos lugares:
+
+## 1. Catálogo — `src/config/endpointsCatalog.js` (fuente de verdad)
+
+Agrega una entrada con:
+
+- `categoria`: Salud | Documentación | Métricas | Correos | Mensajería | Recursos | Portal Paciente · …
+- `nombre`: nombre legible en español
+- `metodo`: GET, POST, PUT, PATCH, DELETE
+- `ruta`: ruta completa (ej. `/api/agents`)
+- `descripcion`: qué hace el endpoint, en una o dos frases
+- `auth`: `public` | `apiKey` | `jwt` (en recursos internos se infiere `apiKey` si omites el campo)
+- `tabla`: nombre de la tabla (solo recursos de datos)
+- `paginado` / `calculaEdad`: true/false
+- Opcionales: `query`, `body`, `contentType`, `notas`, `campoFechaEdad`, `formatoFechaEdad`
+
+Este archivo alimenta:
+
+- `GET /api/endpoints` (requiere API Key)
+- `GET /docs/api-catalog.json` (público, para la doc HTML)
+- El explorador de `/docs/endpoints.html`
+
+## 2. Documentación HTML — `public/endpoints.html`
+
+- El explorador se llena solo desde el catálogo.
+- Si el endpoint tiene un flujo complejo (multipart, batch, errores especiales), agrega o actualiza la **guía detallada** correspondiente en la sección Guías.
+
+Disponible en: `http://localhost:4000/docs/endpoints.html`
+
+## 3. OpenAPI — `public/openapi.json`
+
+Agrega el path con `summary`, `tags`, `security`, parámetros y respuestas básicas.
+
+## 4. Portal del Paciente — `public/index.html`
+
+Solo si el endpoint pertenece al Portal (JWT). Actualiza el array `ENDPOINTS` del try-it-live.
+
+## Checklist al crear un endpoint
+
+1. Controlador + ruta + registro en `src/routes/index.js`
+2. Entrada en `src/config/endpointsCatalog.js`
+3. Path en `public/openapi.json`
+4. Guía/ejemplo en `public/endpoints.html` si el flujo no es un GET simple
+5. Entrada en `public/index.html` si es del Portal Paciente
+6. Comentarios en español en el código
+
+No consideres terminada una tarea de endpoints si falta alguno de estos pasos.

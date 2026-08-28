@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1F3B">
+  <meta name="description" content="Manual de instalación y despliegue en producción de integracorp-api.">
+  <title>integracorp-api · Manual de instalación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--deep:#0B1F3B;--rich:#1B4965;--teal:#62B6CB;--pale:#BEE9E8;--ink:#10263d;--muted:#52697d;--line:#d7e7ed;--paper:#f7fbfc;--white:#fff;--green:#16806a;--amber:#b57208;--red:#bd4454;--shadow:0 18px 45px rgba(11,31,59,.11);--radius:18px;--font:"DM Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}
+    body{margin:0;color:var(--ink);font-family:var(--font);line-height:1.6;background:radial-gradient(900px 430px at 8% -5%,rgba(98,182,203,.23),transparent 60%),radial-gradient(700px 400px at 95% 25%,rgba(190,233,232,.55),transparent 65%),var(--paper)}
+    a{color:#126982;text-decoration:none}a:hover{text-decoration:underline}
+    button{cursor:pointer;font:inherit}
+    .skip{position:absolute;left:-999px;top:8px;background:var(--deep);color:#fff;padding:.7rem 1rem;border-radius:8px;z-index:100}.skip:focus{left:8px}
+    .topbar{position:sticky;top:0;z-index:20;height:68px;padding:0 max(1rem,calc((100vw - 1240px)/2));display:flex;align-items:center;gap:1.25rem;background:rgba(247,251,252,.88);border-bottom:1px solid rgba(27,73,101,.14);backdrop-filter:blur(18px)}
+    .brand{display:flex;align-items:center;gap:.7rem;color:var(--deep);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+    .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--deep);background:linear-gradient(145deg,var(--pale),var(--teal));font-size:.8rem}
+    .brand small{display:block;color:var(--rich);font-size:.63rem;letter-spacing:.14em}
+    .toplinks{display:flex;align-items:center;gap:1rem;margin-left:auto}.toplinks a{font-size:.86rem;font-weight:600;color:var(--rich)}
+    .mobile-toc{display:none;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--deep);padding:.45rem .65rem}
+    .shell{max-width:1240px;margin:auto;padding:1.25rem}
+    .hero{position:relative;overflow:hidden;padding:clamp(1.7rem,4vw,3.2rem);border-radius:26px;color:#edfafd;background:linear-gradient(125deg,var(--deep),#12395a 63%,var(--rich));box-shadow:0 20px 60px rgba(11,31,59,.22)}
+    .hero:after{content:"";position:absolute;width:460px;height:460px;right:-130px;top:-270px;border:70px solid rgba(190,233,232,.12);border-radius:50%}
+    .eyebrow{margin:0 0 .7rem;color:var(--pale);font-size:.76rem;font-weight:700;letter-spacing:.15em}
+    .hero h1{position:relative;margin:0;font-size:clamp(1.9rem,4.4vw,3.6rem);letter-spacing:-.055em;line-height:1.03}.hero h1 span{color:var(--teal)}
+    .hero p{position:relative;max-width:660px;margin:1rem 0 1.4rem;color:#d2ecf0;font-size:1.06rem}
+    .hero-links{position:relative;display:flex;flex-wrap:wrap;gap:1rem;margin-top:.4rem}.hero-links a{color:var(--pale);font-size:.88rem;font-weight:600}
+    .specs{position:relative;display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+    .spec{padding:.35rem .7rem;border:1px solid rgba(190,233,232,.35);border-radius:999px;background:rgba(1,16,36,.3);color:#cfeaef;font:600 .74rem var(--mono)}
+    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:2.25rem;margin-top:2rem}
+    .toc{position:sticky;top:92px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;padding:1rem;background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:var(--radius)}
+    .toc b{display:block;margin:0 .55rem .5rem;color:var(--rich);font-size:.72rem;letter-spacing:.12em}
+    .toc a{display:block;padding:.42rem .55rem;border-radius:8px;color:var(--muted);font-size:.84rem}
+    .toc a:hover{background:var(--pale);color:var(--deep);text-decoration:none}
+    .content{min-width:0}
+    .doc-section{margin-bottom:2.6rem;scroll-margin-top:88px}
+    .section-label{margin:0;color:#247287;font-size:.74rem;font-weight:700;letter-spacing:.13em}
+    .doc-section h2{margin:.25rem 0 .6rem;color:var(--deep);font-size:clamp(1.45rem,2.6vw,2rem);letter-spacing:-.035em}
+    .doc-section h3{margin:1.5rem 0 .5rem;color:var(--rich);font-size:1.05rem}
+    .intro{max-width:820px;margin:0 0 1.1rem;color:var(--muted)}
+    p{max-width:820px}
+    .card{padding:1.15rem;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 26px rgba(11,31,59,.05)}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+    .step-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.35rem}
+    .step-num{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--deep);color:var(--pale);font:600 .8rem var(--mono)}
+    code{font-family:var(--mono);font-size:.86em;padding:.08rem .3rem;border-radius:5px;background:#e9f4f6;color:#174f69}
+    .code{position:relative;margin:1rem 0;padding:1rem;overflow:auto;border-radius:12px;background:#091d35;color:#c9edf1;font:400 .78rem/1.7 var(--mono);white-space:pre}
+    .code .dim{color:#8cb4bd}
+    .code .hl{color:#ffd58a}
+    .copy-code{position:absolute;right:.5rem;top:.5rem;border:1px solid rgba(190,233,232,.35);border-radius:7px;padding:.3rem .5rem;background:#163b58;color:#d7f3f3;font-size:.7rem}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    th,td{padding:.7rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+    th{color:var(--rich);font-size:.75rem;letter-spacing:.05em}
+    td code{font-size:.78rem}
+    .notice{margin:1rem 0;padding:.9rem 1rem;border-left:4px solid var(--teal);border-radius:0 10px 10px 0;background:#e9f7f8;color:#285766;font-size:.9rem}
+    .notice.warn{border-left-color:var(--amber);background:#fdf5e7;color:#7a5209}
+    .notice.danger{border-left-color:var(--red);background:#fdedef;color:#8d2d3c}
+    .notice strong{color:inherit}
+    .check{margin:0;padding-left:1.15rem;color:var(--muted);font-size:.9rem}
+    .check li{margin:.3rem 0}
+    .why{margin:1rem 0;padding:.85rem 1rem;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.6);font-size:.92rem;color:var(--muted)}
+    .why b{color:var(--rich)}
+    .verify{margin-top:1rem;padding:.7rem .9rem;border-radius:10px;background:#eef8f4;border:1px solid #cfe9df;color:#1c6350;font-size:.88rem}
+    .verify b{color:#155345}
+    .footer{margin-top:3.5rem;padding:2rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+    .footer strong{color:var(--deep)}.footer a{margin-right:1rem}
+    @media(max-width:900px){.layout{grid-template-columns:1fr;gap:0}.toc{display:none}.toplinks a{display:none}.mobile-toc{display:block;margin-left:auto}.grid-3,.grid-2{grid-template-columns:1fr}.shell{padding:1rem}.hero{border-radius:18px}.topbar{padding:0 1rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{.topbar,.toc,.copy-code,.hero-links{display:none}body{background:#fff}.code{background:#f2f5f7;color:#12263a}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Inicio del manual de instalación"><span class="brand-mark">IC</span><span>INTEGRACORP<small>MANUAL DE INSTALACIÓN</small></span></a>
+    <nav class="toplinks" aria-label="Navegación principal">
+      <a href="#panorama">Panorama</a><a href="#paso-1">Pasos</a><a href="#paso-14">Operación</a><a href="/docs/endpoints.html">Documentación API</a><a href="/docs/index.html">Portal paciente</a>
+    </nav>
+    <button class="mobile-toc" id="tocButton" aria-expanded="false" aria-controls="mobileNav">Secciones</button>
+  </header>
+  <nav id="mobileNav" hidden aria-label="Secciones" class="card" style="position:fixed;top:76px;right:1rem;z-index:30;padding:.55rem;max-height:70vh;overflow:auto">
+    <a href="#panorama">Panorama</a><a href="#requisitos">Requisitos</a><a href="#paso-1">1 · Usuario</a><a href="#paso-2">2 · Sistema base</a><a href="#paso-3">3 · Firewall</a><a href="#paso-4">4 · Swap</a><a href="#paso-5">5 · Kernel</a><a href="#paso-6">6 · Node.js</a><a href="#paso-7">7 · Túnel a la BD</a><a href="#paso-8">8 · Código</a><a href="#paso-9">9 · Variables</a><a href="#paso-10">10 · Prueba</a><a href="#paso-11">11 · systemd</a><a href="#paso-12">12 · Nginx</a><a href="#paso-13">13 · PHP</a><a href="#paso-14">14 · Operación</a><a href="#paso-15">15 · Verificación</a>
+  </nav>
+
+  <div class="shell">
+    <section class="hero" id="inicio">
+      <p class="eyebrow">DESPLIEGUE EN PRODUCCIÓN · SERVIDOR DE APLICACIÓN</p>
+      <h1>Manual de instalación<br><span>integracorp-api</span></h1>
+      <p>Guía paso a paso para levantar <code style="background:rgba(255,255,255,.14);color:#eafaff">integracorp-api</code> en un servidor Linux dedicado, con la base de datos MySQL alojada en otro servidor. Incluye el porqué de cada decisión, no sólo los comandos.</p>
+      <div class="specs">
+        <span class="spec">https://integracorp-api.tudrgroup.com</span>
+        <span class="spec">Ubuntu 24.04 LTS</span>
+        <span class="spec">10 vCPU</span>
+        <span class="spec">10 GB RAM</span>
+        <span class="spec">600 GB HDD</span>
+        <span class="spec">Node.js 20 LTS</span>
+      </div>
+      <div class="hero-links"><a href="/docs/endpoints.html">Documentación de la API →</a><a href="/docs/index.html">Portal Paciente →</a><a href="/docs/openapi.json">OpenAPI JSON →</a></div>
+    </section>
+
+    <div class="layout">
+      <aside class="toc" aria-label="Índice del manual">
+        <b>EN ESTA PÁGINA</b>
+        <a href="#panorama">Panorama</a>
+        <a href="#requisitos">Requisitos previos</a>
+        <a href="#paso-1">1 · Usuario y directorios</a>
+        <a href="#paso-2">2 · Sistema base</a>
+        <a href="#paso-3">3 · Firewall</a>
+        <a href="#paso-4">4 · Swap</a>
+        <a href="#paso-5">5 · Kernel y límites</a>
+        <a href="#paso-6">6 · Node.js 20 LTS</a>
+        <a href="#paso-7">7 · Túnel a la base de datos</a>
+        <a href="#paso-8">8 · Código de la aplicación</a>
+        <a href="#paso-9">9 · Variables de entorno</a>
+        <a href="#paso-10">10 · Prueba en primer plano</a>
+        <a href="#paso-11">11 · Servicio systemd</a>
+        <a href="#paso-12">12 · Nginx y TLS</a>
+        <a href="#paso-13">13 · PHP (opcional)</a>
+        <a href="#paso-14">14 · Operación diaria</a>
+        <a href="#paso-15">15 · Verificación final</a>
+      </aside>
+
+      <main class="content" id="contenido">
+
+        <section class="doc-section" id="panorama">
+          <p class="section-label">00 · CONTEXTO</p>
+          <h2>Panorama: qué corre en este servidor</h2>
+          <p class="intro">Este servidor es <strong>sólo aplicación</strong>: Node.js y Nginx. La base de datos MySQL vive en otro servidor, así que aquí no se instala ningún motor de base de datos.</p>
+          <pre class="code">Internet → Nginx (443, TLS, caché, rate limit) → Node cluster (8 workers, :4000) → MySQL remoto</pre>
+          <div class="grid-3">
+            <article class="card">
+              <h3 style="margin-top:0">¿Por qué Nginx delante?</h3>
+              <p style="font-size:.9rem;color:var(--muted);margin:0">Express sabe escuchar en un puerto, pero Nginx termina el TLS (costoso para Node), sirve <code>/docs</code> como archivos estáticos sin despertar a Node, cachea las métricas y corta el tráfico abusivo antes de que consuma un worker.</p>
+            </article>
+            <article class="card">
+              <h3 style="margin-top:0">¿Por qué modo cluster?</h3>
+              <p style="font-size:.9rem;color:var(--muted);margin:0">Node es monohilo. Con 10 vCPU, un solo proceso usaría un núcleo y dejaría nueve parados. <code>src/cluster.js</code> levanta varios procesos que comparten el puerto 4000 y el kernel reparte las conexiones.</p>
+            </article>
+            <article class="card">
+              <h3 style="margin-top:0">¿Dónde está el cuello de botella?</h3>
+              <p style="font-size:.9rem;color:var(--muted);margin:0">En la red hacia MySQL. Con la base de datos fuera, cada consulta paga un tiempo de ida y vuelta. Toda la configuración de esta guía gira alrededor de reducir ese costo.</p>
+            </article>
+          </div>
+          <h3>Reparto de recursos</h3>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Componente</th><th>RAM</th><th>vCPU</th><th>Notas</th></tr></thead>
+              <tbody>
+                <tr><td>Node.js (8 workers)</td><td>~3–4 GB</td><td>8</td><td>Alrededor de 400 MB por worker en carga normal.</td></tr>
+                <tr><td>Nginx + sistema operativo</td><td>~1 GB</td><td>2</td><td>Nginx es muy liviano; el resto es caché de página del kernel.</td></tr>
+                <tr><td>Libre para picos</td><td>~5 GB</td><td>—</td><td>Colchón para campañas de correo y generación de PDFs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice"><strong>El disco deja de importar.</strong> Al no haber MySQL local, el HDD de 600 GB sólo guarda documentos subidos por pacientes y logs. Un disco mecánico es perfectamente suficiente para eso.</div>
+        </section>
+
+        <section class="doc-section" id="requisitos">
+          <p class="section-label">00 · ANTES DE EMPEZAR</p>
+          <h2>Requisitos previos</h2>
+          <ul class="check">
+            <li>Servidor Linux limpio con <strong>Ubuntu 24.04 LTS</strong> y acceso root.</li>
+            <li>Registro DNS de <code>integracorp-api.tudrgroup.com</code> apuntando a la IP pública del servidor (necesario para emitir el certificado TLS).</li>
+            <li>Acceso al servidor de base de datos MySQL: IP, usuario, clave y nombre de la base.</li>
+            <li>Credenciales de los servicios externos: SMTP para campañas de correo y Ultramsg para WhatsApp.</li>
+            <li>URL del repositorio de <code>integracorp-api</code>.</li>
+          </ul>
+          <div class="notice warn"><strong>Esta página es pública.</strong> No pegues aquí ni en ningún archivo versionado los valores reales de <code>INTEGRACORP_API_KEY</code>, <code>JWT_SECRET</code>, claves de base de datos, SMTP o Ultramsg. Todos los ejemplos usan marcadores de posición a propósito.</div>
+        </section>
+
+        <section class="doc-section" id="paso-1">
+          <div class="step-head"><span class="step-num">01</span><div><p class="section-label">PASO 1</p><h2 style="margin:0">Usuario de servicio y directorios</h2></div></div>
+          <pre class="code">adduser --system --group --home /var/www --shell /bin/bash deploy
+mkdir -p /var/www/storage/uploads
+chown -R deploy:deploy /var/www</pre>
+          <div class="why"><b>Por qué:</b> la API no debe correr como <code>root</code>. Si algún día una vulnerabilidad permite ejecutar código —por ejemplo a través de un archivo subido por un paciente—, el daño queda limitado a lo que puede tocar el usuario <code>deploy</code>. Esta medida no te protege a ti como administrador: te protege de un atacante externo.</div>
+          <p><code>/var/www/storage/uploads</code> queda <strong>fuera</strong> del directorio del repositorio a propósito: así un despliegue nuevo o un <code>git pull</code> nunca puede borrar documentos de pacientes.</p>
+        </section>
+
+        <section class="doc-section" id="paso-2">
+          <div class="step-head"><span class="step-num">02</span><div><p class="section-label">PASO 2</p><h2 style="margin:0">Sistema base, paquetes y zona horaria</h2></div></div>
+          <pre class="code">apt update &amp;&amp; apt upgrade -y
+apt install -y build-essential git curl ufw sysstat htop \
+               unattended-upgrades logrotate mysql-client mtr-tiny
+
+timedatectl set-timezone America/Caracas
+dpkg-reconfigure --priority=low unattended-upgrades</pre>
+          <h3>Qué aporta cada paquete</h3>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Paquete</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>build-essential</code></td><td>Algunas dependencias npm compilan código nativo al instalarse; sin compilador, <code>npm ci</code> falla.</td></tr>
+                <tr><td><code>mysql-client</code></td><td>No instala el servidor, sólo el comando <code>mysql</code> para probar a mano la conexión remota. Imprescindible para diagnosticar.</td></tr>
+                <tr><td><code>mtr-tiny</code></td><td>Mide latencia y pérdida de paquetes hacia la base de datos. Te dice si un problema es de red o de consultas.</td></tr>
+                <tr><td><code>sysstat</code></td><td>Trae <code>iostat</code> y <code>sar</code> para observar saturación de CPU y disco.</td></tr>
+                <tr><td><code>unattended-upgrades</code></td><td>Aplica parches de seguridad del sistema automáticamente.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice danger"><strong>La zona horaria es crítica y falla en silencio.</strong> Los endpoints de métricas usan <code>CURDATE()</code> y comparan «mes actual vs mes anterior». Si este servidor está en UTC y el de base de datos en <code>-04:00</code>, los rangos de fecha se calculan desplazados cuatro horas: no verás ningún error, sólo números ligeramente equivocados en las primeras y últimas horas de cada mes. Anota la zona elegida y aplica exactamente la misma en el servidor de base de datos.</div>
+          <div class="verify"><b>Verifica:</b> <code>timedatectl</code> debe mostrar <code>Time zone: America/Caracas</code>.</div>
+        </section>
+
+        <section class="doc-section" id="paso-3">
+          <div class="step-head"><span class="step-num">03</span><div><p class="section-label">PASO 3</p><h2 style="margin:0">Firewall</h2></div></div>
+          <pre class="code">ufw default deny incoming
+ufw default allow outgoing
+ufw allow OpenSSH
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw enable
+ufw status verbose</pre>
+          <div class="why"><b>Por qué, incluso siendo el único administrador:</b> el firewall no está aquí por las personas, sino por los puertos que abre la propia aplicación. Node escucha en el <strong>4000 en todas las interfaces</strong>; sin firewall, cualquiera en internet puede saltarse Nginx y pegarle directo a Express, evitando el TLS, el rate limit y la caché. Con <code>deny incoming</code> por defecto sólo existen 22, 80 y 443, y el 4000 queda accesible únicamente desde <code>localhost</code>, que es exactamente lo que Nginx necesita.</div>
+        </section>
+
+        <section class="doc-section" id="paso-4">
+          <div class="step-head"><span class="step-num">04</span><div><p class="section-label">PASO 4</p><h2 style="margin:0">Swap</h2></div></div>
+          <pre class="code">fallocate -l 4G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile &amp;&amp; swapon /swapfile
+echo '/swapfile none swap sw 0 0' &gt;&gt; /etc/fstab</pre>
+          <div class="why"><b>Por qué:</b> con 10 GB de RAM no deberías tocar swap en operación normal. Está como red de seguridad: si una campaña de correo con imágenes grandes o varios PDFs simultáneos disparan la memoria, prefieres que el sistema se ponga lento unos segundos a que el kernel mate un worker (OOM killer). En el paso 5 fijamos <code>vm.swappiness = 10</code> para que el kernel recurra al swap sólo cuando no le queda alternativa, no de forma preventiva.</div>
+          <div class="verify"><b>Verifica:</b> <code>free -h</code> debe mostrar 4 GB de swap y ~10 GB de RAM.</div>
+        </section>
+
+        <section class="doc-section" id="paso-5">
+          <div class="step-head"><span class="step-num">05</span><div><p class="section-label">PASO 5</p><h2 style="margin:0">Kernel y límites del sistema</h2></div></div>
+          <p class="intro">Crea <code>/etc/sysctl.d/99-integracorp.conf</code>:</p>
+          <pre class="code">vm.swappiness = 10
+fs.file-max = 200000
+
+net.core.somaxconn = 4096
+net.core.netdev_max_backlog = 5000
+net.ipv4.tcp_max_syn_backlog = 4096
+net.ipv4.ip_local_port_range = 10240 65535
+net.ipv4.tcp_tw_reuse = 1
+net.ipv4.tcp_fin_timeout = 15
+net.ipv4.tcp_slow_start_after_idle = 0
+
+net.ipv4.tcp_keepalive_time = 120
+net.ipv4.tcp_keepalive_intvl = 30
+net.ipv4.tcp_keepalive_probes = 5</pre>
+          <h3>Qué hace cada bloque</h3>
+          <p><strong>Cola de conexiones.</strong> <code>somaxconn</code> define cuántas conexiones puede tener el kernel esperando a que la aplicación las acepte. Evita que en un pico de tráfico el kernel empiece a rechazar conexiones mientras los workers están ocupados.</p>
+          <p><strong>Puertos efímeros.</strong> <code>ip_local_port_range</code> y <code>tcp_tw_reuse</code> importan porque este servidor abre <em>muchas conexiones salientes</em>: al MySQL remoto, a la API de Ultramsg y al servidor SMTP. Cada conexión cerrada deja un puerto en estado <code>TIME_WAIT</code> durante segundos. Ampliar el rango a unos 55.000 puertos y permitir reutilizarlos evita el error <code>EADDRNOTAVAIL</code> bajo carga sostenida, un fallo desconcertante porque parece de la aplicación y es del kernel.</p>
+          <p><strong>Keepalive TCP.</strong> Este bloque es específico de tener la base de datos remota. Las conexiones del pool pasan largos ratos ociosas de madrugada, y los routers NAT o firewalls intermedios cortan conexiones inactivas sin avisar a nadie: la aplicación se entera cuando intenta usarlas y recibe <code>PROTOCOL_CONNECTION_LOST</code>. Con <code>tcp_keepalive_time = 120</code> el kernel envía un paquete cada dos minutos y la conexión nunca parece muerta. El pool de la API ya trae <code>enableKeepAlive: true</code> a nivel de mysql2; esto lo refuerza a nivel de sistema.</p>
+          <p>Ahora los descriptores de archivo, en <code>/etc/security/limits.d/99-nofile.conf</code>:</p>
+          <pre class="code">*    soft nofile 65535
+*    hard nofile 65535
+root soft nofile 65535
+root hard nofile 65535</pre>
+          <div class="why"><b>Por qué 65535:</b> en Linux cada socket es un archivo abierto. Un worker sumando conexiones entrantes de clientes, conexiones del pool a MySQL y archivos temporales de subidas puede llegar a miles. El default de 1024 se agota antes de lo que parece y produce <code>EMFILE: too many open files</code>. Ojo: systemd <strong>no respeta</strong> este archivo para los servicios que gestiona, por eso en el paso 11 repetimos el límite con <code>LimitNOFILE=</code>.</div>
+          <pre class="code">sysctl --system
+sysctl net.ipv4.tcp_keepalive_time    <span class="dim"># debe responder 120</span></pre>
+        </section>
+
+        <section class="doc-section" id="paso-6">
+          <div class="step-head"><span class="step-num">06</span><div><p class="section-label">PASO 6</p><h2 style="margin:0">Node.js 20 LTS</h2></div></div>
+          <pre class="code">curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+apt install -y nodejs
+node -v &amp;&amp; npm -v</pre>
+          <div class="why"><b>Por qué la 20:</b> el <code>package.json</code> exige <code>&gt;=18</code>, pero Node 18 ya salió de soporte. La 20 es LTS madura y trae <code>fetch</code> global estable, que es lo que usa el cliente de Ultramsg. La 22 también sirve; evita las versiones impares (21, 23), que no son LTS y dejan de recibir parches en meses.</div>
+          <div class="notice warn"><strong>No instales Node desde el repositorio de Ubuntu</strong> (<code>apt install nodejs</code> a secas): trae una versión antigua. El script de NodeSource añade el repositorio oficial y así <code>apt upgrade</code> te mantiene actualizado dentro de la rama 20.</div>
+        </section>
+
+        <section class="doc-section" id="paso-7">
+          <div class="step-head"><span class="step-num">07</span><div><p class="section-label">PASO 7</p><h2 style="margin:0">Conectividad con la base de datos remota</h2></div></div>
+          <p class="intro">Esta es la decisión técnica más importante del despliegue.</p>
+          <div class="notice danger"><strong>No abras el puerto 3306 a internet.</strong> Un MySQL expuesto recibe escaneos automatizados en cuestión de horas. Además, el pool de esta API (<code>src/config/database.js</code>) no tiene TLS configurado, así que las consultas y sus resultados —incluidos datos de historia clínica— viajarían en texto plano. Un túnel resuelve ambas cosas sin tocar código.</div>
+          <p>Si ambos servidores están en el mismo datacenter y el proveedor ofrece red privada, usa esa IP privada y sáltate WireGuard. Si no:</p>
+          <pre class="code">apt install -y wireguard
+cd /etc/wireguard &amp;&amp; umask 077
+wg genkey | tee privkey | wg pubkey &gt; pubkey
+cat pubkey     <span class="dim"># esta clave pública se entrega al servidor de base de datos</span></pre>
+          <p>Archivo <code>/etc/wireguard/wg0.conf</code>:</p>
+          <pre class="code">[Interface]
+PrivateKey = &lt;contenido de /etc/wireguard/privkey&gt;
+Address = 10.8.0.2/24
+
+[Peer]
+PublicKey = &lt;clave pública del servidor de base de datos&gt;
+Endpoint = &lt;ip-publica-bd&gt;:51820
+AllowedIPs = 10.8.0.1/32
+PersistentKeepalive = 25</pre>
+          <pre class="code">systemctl enable --now wg-quick@wg0
+wg show</pre>
+          <p><strong>Qué significa cada línea.</strong> <code>Address = 10.8.0.2</code> es la IP privada de este servidor dentro del túnel; el de base de datos será <code>10.8.0.1</code>. <code>AllowedIPs</code> restringe el túnel a esa única IP: no estás enrutando todo tu tráfico por ahí, sólo lo que va a la base de datos. <code>PersistentKeepalive = 25</code> envía un paquete cada 25 segundos para que el NAT del proveedor no cierre el túnel en periodos de inactividad.</p>
+          <h3>Mide la latencia: define el resto de la configuración</h3>
+          <pre class="code">ping -c 5 10.8.0.1
+mtr -rwc 30 10.8.0.1
+time mysql -h 10.8.0.1 -u &lt;usuario&gt; -p -e "SELECT 1"</pre>
+          <div class="why"><b>Cómo interpretarlo:</b> cada consulta paga el tiempo de ida y vuelta (RTT) además del tiempo que MySQL tarda en resolverla. Una conexión ocupada durante <code>RTT + tiempo_de_consulta</code> sirve <code>1000 / (RTT + t)</code> consultas por segundo. Con un RTT de 20 ms y consultas de 5 ms, cada conexión rinde apenas 40 consultas por segundo; para sostener 400 necesitas unas 10 conexiones trabajando en paralelo.</div>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>RTT medido</th><th>Qué significa</th><th><code>DB_CONNECTION_LIMIT</code> por worker</th></tr></thead>
+              <tbody>
+                <tr><td>&lt; 1 ms</td><td>Red privada del mismo datacenter — ideal</td><td>10</td></tr>
+                <tr><td>1 – 5 ms</td><td>Mismo datacenter o muy cerca</td><td>15</td></tr>
+                <tr><td>5 – 30 ms</td><td>Regiones distintas, funcional</td><td>20</td></tr>
+                <tr><td>&gt; 30 ms</td><td>Duele; ver los ajustes finales</td><td>25 + caché agresiva</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Con 8 workers, el total de conexiones contra MySQL será <code>8 × ese número</code>, y el <code>max_connections</code> del servidor de base de datos tendrá que superarlo con margen. Juega a tu favor que los controladores de métricas usen <code>queryAll()</code>, que lanza las consultas en paralelo: un endpoint con seis consultas paga aproximadamente un RTT, no seis.</p>
+        </section>
+
+        <section class="doc-section" id="paso-8">
+          <div class="step-head"><span class="step-num">08</span><div><p class="section-label">PASO 8</p><h2 style="margin:0">Código de la aplicación</h2></div></div>
+          <pre class="code">su - deploy
+cd /var/www
+git clone &lt;URL_DEL_REPOSITORIO&gt; integracorp-api
+cd integracorp-api
+npm ci --omit=dev</pre>
+          <div class="why"><b>Por qué <code>npm ci</code> y no <code>npm install</code>:</b> <code>ci</code> instala exactamente las versiones fijadas en <code>package-lock.json</code>, borrando <code>node_modules</code> antes. <code>install</code> puede subir dependencias a versiones más nuevas que cumplan el rango del <code>package.json</code>, y descubrir en producción que una dependencia menor cambió de comportamiento es la clase de sorpresa que no quieres. <code>--omit=dev</code> se salta <code>nodemon</code>, que sólo sirve en desarrollo.</div>
+        </section>
+
+        <section class="doc-section" id="paso-9">
+          <div class="step-head"><span class="step-num">09</span><div><p class="section-label">PASO 9</p><h2 style="margin:0">Variables de entorno</h2></div></div>
+          <pre class="code">cd /var/www/integracorp-api
+cp .env.example .env
+openssl rand -hex 32      <span class="dim"># ejecútalo dos veces: API key y JWT_SECRET</span>
+nano .env
+chmod 600 .env</pre>
+          <pre class="code">NODE_ENV=production
+PORT=4000
+WEB_CONCURRENCY=8
+
+DB_HOST=10.8.0.1
+DB_PORT=3306
+DB_USER=integracorp_api
+DB_PASSWORD=&lt;clave&gt;
+DB_NAME=&lt;nombre_de_la_base&gt;
+DB_CONNECTION_LIMIT=15
+DB_QUEUE_LIMIT=100
+DB_CONNECT_TIMEOUT_MS=15000
+
+INTEGRACORP_API_KEY=&lt;32 bytes aleatorios&gt;
+JWT_SECRET=&lt;otros 32 bytes aleatorios&gt;
+JWT_EXPIRES_IN=8h
+
+CORS_ORIGINS=https://portal.tudrgroup.com,https://integracorp.tudrgroup.com
+RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_MAX=30
+LOGIN_RATE_LIMIT_MAX=20
+
+STORAGE_ROOT=/var/www/storage/uploads
+UPLOAD_MAX_BYTES=10485760
+
+MAIL_HOST=&lt;servidor smtp&gt;
+MAIL_PORT=587
+MAIL_USERNAME=&lt;usuario&gt;
+MAIL_PASSWORD=&lt;clave&gt;
+MAIL_FROM_ADDRESS=&lt;remitente&gt;
+MAIL_FROM_NAME=Integracorp
+EMAIL_BATCH_CONCURRENCY=2
+
+ULTRAMSG_INSTANCE_ID=&lt;instancia&gt;
+ULTRAMSG_TOKEN=&lt;token&gt;
+ULTRAMSG_MAX_BATCH_SIZE=50
+ULTRAMSG_MESSAGE_DELAY_MS=4500</pre>
+          <h3>Las variables que de verdad mueven la aguja</h3>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Variable</th><th>Por qué importa</th></tr></thead>
+              <tbody>
+                <tr><td><code>NODE_ENV=production</code></td><td>No es cosmético. Activa el modo producción de Express, hace que los errores 500 oculten el mensaje interno al cliente, aplica de verdad la lista de <code>CORS_ORIGINS</code> (en desarrollo el código permite cualquier origen) y añade <code>Cache-Control</code> a la documentación. Olvidarlo es el error de despliegue más común y más caro.</td></tr>
+                <tr><td><code>WEB_CONCURRENCY=8</code></td><td>Con 10 vCPU deja dos para Nginx y el sistema. Poner 10 no rinde más: los workers compiten entre sí y con Nginx, y aumentan las conexiones contra la base de datos sin ganancia real.</td></tr>
+                <tr><td><code>DB_CONNECTION_LIMIT</code></td><td>Según la tabla del paso 7. Cuidado con subirlo «por si acaso»: si las consultas son lentas, más conexiones sólo consiguen que el servidor de base de datos se ahogue más rápido.</td></tr>
+                <tr><td><code>DB_CONNECT_TIMEOUT_MS</code></td><td>El default del código es 10 s, pensado para base de datos local. Con red de por medio conviene dar más margen antes de declarar fallida la conexión.</td></tr>
+                <tr><td><code>RATE_LIMIT_MAX=30</code></td><td><strong>Es por worker, no global.</strong> Los contadores viven en memoria de cada proceso, así que con 8 workers el límite efectivo por IP es 8 × 30 ≈ 240 peticiones por minuto. Para un número exacto, usa el límite de Nginx del paso 12.</td></tr>
+                <tr><td><code>CORS_ORIGINS</code></td><td>Lista exacta de los frontends que consumen la API, sin barra final. Si el portal del paciente no carga datos y la consola del navegador se queja de CORS, el problema está aquí.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice warn"><strong>Detalle del código que conviene conocer:</strong> <code>src/config/env.js</code> carga dotenv con <code>override: true</code>, así que <code>.env</code> gana sobre cualquier variable definida en systemd o en el shell. Configura todo en <code>.env</code> y no te pelees con <code>Environment=</code>.</div>
+        </section>
+
+        <section class="doc-section" id="paso-10">
+          <div class="step-head"><span class="step-num">10</span><div><p class="section-label">PASO 10</p><h2 style="margin:0">Primera ejecución en primer plano</h2></div></div>
+          <p class="intro">Antes de convertirlo en servicio, arráncalo a mano para ver los errores en pantalla.</p>
+          <pre class="code">cd /var/www/integracorp-api
+npm start</pre>
+          <p>Deberías ver <code>MySQL conectado: …</code> y <code>integracorp-api escuchando en http://localhost:4000</code>. Desde otra terminal:</p>
+          <pre class="code">curl -s localhost:4000/api/health
+curl -s localhost:4000/api/health/db
+curl -s "localhost:4000/api/agents?page=1" -H "X-API-Key: &lt;tu-api-key&gt;"</pre>
+          <div class="why"><b>Qué mirar:</b> <code>/api/health</code> sólo confirma que el proceso vive. El importante es <code>/api/health/db</code>, que hace ping al pool y devuelve la latencia: ese número es tu RTT real más el overhead del pool, y será tu métrica de salud diaria.</div>
+          <div class="notice"><strong>Comportamiento del arranque:</strong> si MySQL no responde, la API <em>igual levanta</em> y sólo imprime una advertencia, para que el servicio no entre en bucle de reinicios por una caída pasajera de la base de datos. Por eso no basta con ver el proceso arriba: verifica siempre <code>/api/health/db</code>.</div>
+          <p>Detén el proceso con <code>Ctrl+C</code> cuando funcione.</p>
+        </section>
+
+        <section class="doc-section" id="paso-11">
+          <div class="step-head"><span class="step-num">11</span><div><p class="section-label">PASO 11</p><h2 style="margin:0">Servicio systemd (modo cluster)</h2></div></div>
+          <p class="intro">Archivo <code>/etc/systemd/system/integracorp-api.service</code>:</p>
+          <pre class="code">[Unit]
+Description=integracorp-api
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/var/www/integracorp-api
+ExecStart=/usr/bin/node src/cluster.js
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+Environment=NODE_OPTIONS=--max-old-space-size=768
+Environment=UV_THREADPOOL_SIZE=8
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=integracorp-api
+
+[Install]
+WantedBy=multi-user.target</pre>
+          <h3>Directiva por directiva</h3>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Directiva</th><th>Qué resuelve</th></tr></thead>
+              <tbody>
+                <tr><td><code>After=… wg-quick@wg0</code></td><td>Arranca después del túnel, para que el primer intento de conexión a MySQL no falle por una carrera al reiniciar el servidor.</td></tr>
+                <tr><td><code>ExecStart=… src/cluster.js</code></td><td>Modo cluster: crea <code>WEB_CONCURRENCY</code> workers y marca sólo al primero con <code>WHATSAPP_WORKER=1</code>.</td></tr>
+                <tr><td><code>Restart=always</code></td><td>Si el proceso muere, systemd lo revive en 3 segundos. Junto al reinicio de workers del propio cluster, son dos niveles de recuperación.</td></tr>
+                <tr><td><code>LimitNOFILE=65535</code></td><td>Repite el límite del paso 5, porque systemd ignora <code>/etc/security/limits.conf</code> para sus servicios.</td></tr>
+                <tr><td><code>--max-old-space-size=768</code></td><td>Techo de heap por worker: 8 × 768 MB ≈ 6 GB en el peor caso. En operación normal cada worker ronda 200–400 MB; el techo evita que una fuga se coma toda la RAM.</td></tr>
+                <tr><td><code>UV_THREADPOOL_SIZE=8</code></td><td>Hilos de libuv para lo que no es asíncrono a nivel de sistema: archivos, criptografía y generación de PDFs con PDFKit. El default de 4 se satura si dos pacientes piden su PDF a la vez.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice danger"><strong>Una sola instancia, siempre.</strong> La cola de envíos masivos de WhatsApp vive en la memoria de un único proceso: el worker marcado con <code>WHATSAPP_WORKER=1</code>. Si todos los workers la tuvieran, un lote de 50 mensajes se enviaría ocho veces y Ultramsg podría banear la instancia. No pongas PM2 en modo cluster encima de esto ni dupliques el servicio.</div>
+          <pre class="code">systemctl daemon-reload
+systemctl enable --now integracorp-api
+systemctl status integracorp-api
+journalctl -u integracorp-api -n 50</pre>
+          <div class="verify"><b>Verificación clave:</b> <code>journalctl -u integracorp-api | grep -c whatsapp-queue</code> debe devolver exactamente <strong>1</strong>. Si devuelve más, hay más de una instancia corriendo y las campañas saldrán duplicadas.</div>
+        </section>
+
+        <section class="doc-section" id="paso-12">
+          <div class="step-head"><span class="step-num">12</span><div><p class="section-label">PASO 12</p><h2 style="margin:0">Nginx, TLS y caché</h2></div></div>
+          <pre class="code">apt install -y nginx certbot python3-certbot-nginx
+mkdir -p /var/cache/nginx/metrics
+chown -R www-data:www-data /var/cache/nginx</pre>
+          <div class="notice warn"><strong>El orden importa.</strong> No puedes validar un bloque <code>listen 443 ssl</code> antes de que exista el certificado: <code>nginx -t</code> falla. La secuencia correcta es configuración HTTP mínima → certbot → configuración completa.</div>
+
+          <h3>12.1 · Bloques globales</h3>
+          <p>Archivo <code>/etc/nginx/conf.d/integracorp.conf</code> (upstream, caché y zonas de rate limit; van fuera de cualquier <code>server</code>):</p>
+          <pre class="code">cat &gt; /etc/nginx/conf.d/integracorp.conf &lt;&lt;'EOF'
+upstream integracorp_api {
+    server 127.0.0.1:4000;
+    keepalive 64;
+}
+
+proxy_cache_path /var/cache/nginx/metrics levels=1:2 keys_zone=metrics:20m
+                 max_size=500m inactive=30m use_temp_path=off;
+
+limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+EOF</pre>
+          <p><code>keepalive 64</code> mantiene 64 conexiones abiertas hacia Node en lugar de abrir y cerrar una por petición. Requiere <code>proxy_http_version 1.1</code> y <code>proxy_set_header Connection ""</code> en el sitio, o no surte efecto.</p>
+
+          <h3>12.2 · Sitio en HTTP y certificado</h3>
+          <pre class="code">cat &gt; /etc/nginx/sites-available/integracorp-api &lt;&lt;'EOF'
+server {
+    listen 80;
+    server_name integracorp-api.tudrgroup.com;
+    location / { proxy_pass http://integracorp_api; }
+}
+EOF
+
+ln -sf /etc/nginx/sites-available/integracorp-api /etc/nginx/sites-enabled/
+rm -f /etc/nginx/sites-enabled/default
+nginx -t &amp;&amp; systemctl reload nginx
+
+<span class="dim"># comprueba que responde por HTTP antes de pedir el certificado</span>
+curl -s http://integracorp-api.tudrgroup.com/api/health
+
+certbot --nginx -d integracorp-api.tudrgroup.com</pre>
+          <p>Certbot edita ese mismo archivo: añade el bloque <code>listen 443 ssl</code>, las líneas <code>ssl_certificate</code> y <code>ssl_certificate_key</code>, y la redirección de 80 a 443. También instala una renovación automática por temporizador de systemd; no hay que hacer nada más con el certificado.</p>
+
+          <h3>12.3 · Configuración definitiva</h3>
+          <pre class="code">cat &gt; /etc/nginx/sites-available/integracorp-api &lt;&lt;'EOF'
+server {
+    listen 80;
+    server_name integracorp-api.tudrgroup.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name integracorp-api.tudrgroup.com;
+
+    ssl_certificate     /etc/letsencrypt/live/integracorp-api.tudrgroup.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/integracorp-api.tudrgroup.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    client_max_body_size 12m;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 120s;
+
+    # Login: freno contra fuerza bruta antes de tocar Node
+    location /api/auth/login {
+        limit_req zone=login burst=5 nodelay;
+        proxy_pass http://integracorp_api;
+    }
+
+    # Métricas: caché de 120s, la mayor mejora con base de datos remota
+    location /api/metrics/ {
+        limit_req zone=api burst=20 nodelay;
+        proxy_cache metrics;
+        proxy_cache_key "$request_uri|$http_x_api_key";
+        proxy_cache_valid 200 120s;
+        proxy_cache_use_stale error timeout updating;
+        proxy_cache_lock on;
+        add_header X-Cache-Status $upstream_cache_status;
+        proxy_pass http://integracorp_api;
+    }
+
+    # Documentación estática servida por nginx, sin pasar por Node
+    location /docs/ {
+        alias /var/www/integracorp-api/public/;
+        expires 1h;
+        try_files $uri $uri/ @node;
+    }
+    location @node { proxy_pass http://integracorp_api; }
+
+    location / {
+        limit_req zone=api burst=40 nodelay;
+        proxy_pass http://integracorp_api;
+    }
+}
+EOF
+
+nginx -t &amp;&amp; systemctl reload nginx</pre>
+
+          <h3>Las decisiones detrás de esta configuración</h3>
+          <p><strong>Cabeceras <code>X-Forwarded-*</code>.</strong> Sin ellas, Express vería todas las peticiones como provenientes de <code>127.0.0.1</code> y el rate limit trataría a todo internet como un solo cliente. El código ya trae <code>app.set('trust proxy', 1)</code>, que le indica a Express que confíe en exactamente un proxy delante: encaja con este montaje.</p>
+          <p><strong><code>client_max_body_size 12m</code>.</strong> El límite de subida de la API es 10 MB (<code>UPLOAD_MAX_BYTES</code>); los 2 MB extra cubren el overhead del multipart. Con el default de 1 MB, Nginx rechaza las subidas de documentos con un 413 antes de que Node se entere, y el mensaje confunde.</p>
+          <p><strong><code>proxy_read_timeout 120s</code>.</strong> Coincide con el <code>requestTimeout</code> que el código fija en el servidor HTTP. Si Nginx cortara antes, verías 504 en operaciones legítimamente lentas como generar un PDF.</p>
+          <p><strong>La caché de <code>/api/metrics/</code>.</strong> Con la base de datos en otro servidor, es la mejora individual más grande. Los endpoints de métricas hacen agregaciones pesadas cuyos resultados cambian poco: si el dashboard llama a veinte de ellos al abrirse y hay cinco personas mirando, pasas de cien consultas remotas por minuto a unas veinte. <code>proxy_cache_lock on</code> evita la estampida —cuando la caché expira, sólo una petición va a Node mientras las demás esperan ese resultado— y <code>proxy_cache_use_stale error timeout</code> hace que, si el enlace con la base de datos se cae, el dashboard siga mostrando los últimos datos conocidos en lugar de errores.</p>
+          <div class="notice danger"><strong>Qué no cachear nunca.</strong> La clave de caché incluye <code>$http_x_api_key</code> para no servirle a un cliente lo cacheado para otro. Y la caché se aplica <em>sólo</em> a <code>/api/metrics/</code>: jamás a <code>/api/me</code>, <code>/api/documents</code>, <code>/api/clinical-history</code>, <code>/api/appointments</code> ni <code>/api/cases</code>, que devuelven datos por paciente.</div>
+          <p><strong>Rate limit de login aparte.</strong> <code>10r/m</code> sobre <code>/api/auth/login</code> frena la fuerza bruta contra las claves del portal en Nginx, antes de consumir un worker y una conexión a la base de datos. La API ya tiene su propio limitador, pero este actúa antes y es global, no por worker.</p>
+          <p><strong><code>/docs/</code> servido por Nginx.</strong> La documentación son archivos estáticos; que los sirva Nginx libera a Node. El <code>try_files … @node</code> deja pasar hacia la aplicación las rutas dinámicas como <code>/docs/api-catalog.json</code>, que sí genera Express.</p>
+          <div class="notice"><strong>Dos notas de compatibilidad.</strong> El <code>include</code> de <code>options-ssl-nginx.conf</code> y el <code>ssl_dhparam</code> sólo existen si certbot los creó; si <code>nginx -t</code> se queja de que faltan, coméntalos. Y a partir de nginx 1.25, <code>listen 443 ssl http2;</code> se escribe como <code>listen 443 ssl;</code> más una línea <code>http2 on;</code>. En el nginx 1.24 de Ubuntu 24.04 la forma de arriba es la correcta.</div>
+          <pre class="code">curl -sI http://integracorp-api.tudrgroup.com/api/health          <span class="dim"># 301 → https</span>
+curl -s  https://integracorp-api.tudrgroup.com/api/health
+curl -sI https://integracorp-api.tudrgroup.com/docs/endpoints.html <span class="dim"># 200 sin pasar por Node</span></pre>
+        </section>
+
+        <section class="doc-section" id="paso-13">
+          <div class="step-head"><span class="step-num">13</span><div><p class="section-label">PASO 13 · OPCIONAL</p><h2 style="margin:0">PHP para el PDF de órdenes de servicio</h2></div></div>
+          <p class="intro">El endpoint <code>POST /api/appointments/:id/service-order/whatsapp</code> <strong>no genera el PDF en Node</strong>: ejecuta <code>php artisan operation-service-orders:ensure-pdf &lt;id&gt;</code> dentro del proyecto Laravel de Integracorp.</p>
+          <div class="notice">Si ese repositorio no vive en este servidor, el endpoint responde <code>400</code> con un mensaje claro y <strong>el resto de la API funciona con normalidad</strong>. No es un fallo del despliegue.</div>
+          <pre class="code">apt install -y php8.3-cli php8.3-mbstring php8.3-xml php8.3-gd php8.3-mysql</pre>
+          <p>Y en <code>.env</code>:</p>
+          <pre class="code">INTEGRACORP_APP_PATH=/var/www/integracorp
+PHP_BINARY=/usr/bin/php
+INTEGRACORP_STORAGE_BASE_URL=https://integracorp.tudrgroup.com/storage</pre>
+          <p>El usuario <code>deploy</code> necesita permiso de escritura sobre el <code>storage/</code> de ese Laravel, porque ahí se deposita el PDF generado. Después: <code>systemctl restart integracorp-api</code>.</p>
+        </section>
+
+        <section class="doc-section" id="paso-14">
+          <div class="step-head"><span class="step-num">14</span><div><p class="section-label">PASO 14</p><h2 style="margin:0">Operación diaria</h2></div></div>
+          <h3>Desplegar una versión nueva</h3>
+          <pre class="code">su - deploy
+cd /var/www/integracorp-api
+git pull
+npm ci --omit=dev
+exit
+systemctl restart integracorp-api
+curl -s https://integracorp-api.tudrgroup.com/api/health/db</pre>
+          <p>El reinicio corta las peticiones en vuelo. Si más adelante necesitas despliegues sin corte, se puede implementar recarga progresiva de workers; con el volumen actual, un reinicio de dos segundos de madrugada no afecta a nadie.</p>
+          <h3>Logs</h3>
+          <pre class="code">journalctl -u integracorp-api -f                              <span class="dim"># en vivo</span>
+journalctl -u integracorp-api --since "1 hour ago" | grep -i error
+tail -f /var/log/nginx/error.log</pre>
+          <p>Limita el tamaño del journal para que no llene el disco con el tiempo: en <code>/etc/systemd/journald.conf</code> fija <code>SystemMaxUse=1G</code> y reinicia <code>systemd-journald</code>.</p>
+          <h3>Respaldo de documentos de pacientes</h3>
+          <p>La base de datos la respalda el otro servidor, pero los archivos subidos viven aquí y sólo aquí:</p>
+          <pre class="code">mkdir -p /var/backups/storage
+cat &gt; /usr/local/bin/backup-storage.sh &lt;&lt;'EOF'
+#!/bin/bash
+tar czf /var/backups/storage/uploads-$(date +%F).tar.gz -C /var/www/storage uploads
+find /var/backups/storage -name '*.tar.gz' -mtime +14 -delete
+EOF
+chmod +x /usr/local/bin/backup-storage.sh
+( crontab -l 2&gt;/dev/null; echo "0 4 * * * /usr/local/bin/backup-storage.sh" ) | crontab -</pre>
+          <div class="notice warn"><strong>Un respaldo en la misma máquina no te salva de perder la máquina.</strong> Copia además ese archivo comprimido fuera del servidor.</div>
+          <h3>Qué vigilar</h3>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Comando</th><th>Qué te dice</th></tr></thead>
+              <tbody>
+                <tr><td><code>curl -s localhost:4000/api/health/db</code></td><td>Latencia a la base de datos. Es el indicador principal: si sube, todo se siente lento.</td></tr>
+                <tr><td><code>htop</code></td><td>Si los 8 workers están al 100 % de forma constante, sube <code>WEB_CONCURRENCY</code>.</td></tr>
+                <tr><td><code>free -h</code></td><td>Los workers deberían sumar bastante menos de 4 GB. Un crecimiento sostenido indica fuga de memoria.</td></tr>
+                <tr><td><code>mtr -rwc 30 10.8.0.1</code></td><td>Pérdida de paquetes o jitter hacia la base de datos.</td></tr>
+                <tr><td><code>curl -sI … | grep X-Cache-Status</code></td><td>Si siempre responde <code>MISS</code>, la caché de métricas no está funcionando.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Monta además un chequeo externo (UptimeRobot o similar) contra <code>https://integracorp-api.tudrgroup.com/api/health</code>: es lo único que te avisa cuando el servidor entero deja de responder.</p>
+        </section>
+
+        <section class="doc-section" id="paso-15">
+          <div class="step-head"><span class="step-num">15</span><div><p class="section-label">PASO 15</p><h2 style="margin:0">Verificación final y ajustes</h2></div></div>
+          <pre class="code">systemctl is-enabled integracorp-api nginx wg-quick@wg0     <span class="dim"># los tres: enabled</span>
+ufw status                                                  <span class="dim"># sólo 22, 80, 443</span>
+
+curl -s  https://integracorp-api.tudrgroup.com/api/health
+curl -s  https://integracorp-api.tudrgroup.com/api/health/db
+curl -s  https://integracorp-api.tudrgroup.com/api/endpoints -H "X-API-Key: $KEY" | head -c 200
+curl -sI https://integracorp-api.tudrgroup.com/docs/endpoints.html
+curl -sI https://integracorp-api.tudrgroup.com/api/metrics/dashboard/venezuela-by-state \
+  -H "X-API-Key: $KEY" | grep X-Cache-Status                <span class="dim"># MISS, y HIT al repetir</span>
+
+journalctl -u integracorp-api | grep -c whatsapp-queue      <span class="dim"># exactamente 1</span>
+
+reboot                                                      <span class="dim"># y repite todo lo anterior</span></pre>
+          <div class="why"><b>El <code>reboot</code> final no es paranoia:</b> es la única forma de comprobar que el túnel, el servicio y Nginx levantan solos y en el orden correcto tras un corte de energía.</div>
+          <h3>Qué reajustar tras una semana de tráfico real</h3>
+          <ul class="check">
+            <li><strong>CPU sobrada y latencia estable</strong> → sube <code>WEB_CONCURRENCY</code> a 10.</li>
+            <li><strong>El servidor de base de datos reporta demasiadas conexiones</strong> → <em>baja</em> <code>DB_CONNECTION_LIMIT</code>. Es síntoma de consultas lentas acumulándose, no de falta de conexiones.</li>
+            <li><strong>Los dashboards toleran datos algo más viejos</strong> → sube <code>proxy_cache_valid</code> a <code>300s</code>.</li>
+            <li><strong>Si el RTT resultó mayor a 30 ms</strong> → el orden correcto de soluciones es: mover ambos servidores al mismo datacenter primero; subir el TTL de caché después; y sólo como último recurso, una réplica de lectura local en este servidor, para lo que sobran RAM y disco.</li>
+          </ul>
+          <div class="notice"><strong>Siguiente etapa:</strong> la configuración del servidor de base de datos — <code>my.cnf</code> con InnoDB afinado, usuario <code>integracorp_api@10.8.0.2</code>, <code>wait_timeout</code> coherente con el pool, la misma zona horaria e índices para las consultas de métricas.</div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="footer">
+      <strong>integracorp-api</strong> · Manual de instalación · https://integracorp-api.tudrgroup.com<br>
+      <span style="display:inline-block;margin-top:.4rem">
+        <a href="/docs/endpoints.html">Documentación API</a>
+        <a href="/docs/index.html">Portal Paciente</a>
+        <a href="/docs/openapi.json">OpenAPI</a>
+        <a href="/docs/api-catalog.json">Catálogo JSON</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // Botón de secciones en móvil.
+      const tocButton = document.getElementById('tocButton');
+      const mobileNav = document.getElementById('mobileNav');
+      tocButton.addEventListener('click', () => {
+        const open = mobileNav.hidden;
+        mobileNav.hidden = !open;
+        tocButton.setAttribute('aria-expanded', String(open));
+      });
+      mobileNav.addEventListener('click', event => {
+        if (event.target.matches('a')) {
+          mobileNav.hidden = true;
+          tocButton.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Botón "Copiar" en cada bloque de código.
+      document.querySelectorAll('pre.code').forEach(block => {
+        const button = document.createElement('button');
+        button.className = 'copy-code';
+        button.type = 'button';
+        button.textContent = 'Copiar';
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(block.innerText.replace(/\nCopiar$/, '').trim());
+            button.textContent = 'Copiado';
+          } catch {
+            button.textContent = 'No se pudo';
+          }
+          setTimeout(() => { button.textContent = 'Copiar'; }, 1400);
+        });
+        block.appendChild(button);
+      });
+    })();
+  </script>
+</body>
+</html>

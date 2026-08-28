@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1F3B">
+  <meta name="description" content="Documentación interactiva de Integracorp API.">
+  <title>INTEGRACORP API · Documentación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--deep:#0B1F3B;--rich:#1B4965;--teal:#62B6CB;--pale:#BEE9E8;--ink:#10263d;--muted:#52697d;--line:#d7e7ed;--paper:#f7fbfc;--white:#fff;--green:#16806a;--amber:#b57208;--purple:#7455aa;--red:#bd4454;--shadow:0 18px 45px rgba(11,31,59,.11);--radius:18px;--font:"DM Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;color:var(--ink);font-family:var(--font);line-height:1.55;background:radial-gradient(900px 430px at 8% -5%,rgba(98,182,203,.23),transparent 60%),radial-gradient(700px 400px at 95% 25%,rgba(190,233,232,.55),transparent 65%),var(--paper)}
+    a{color:#126982;text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit}button{cursor:pointer}.skip{position:absolute;left:-999px;top:8px;background:var(--deep);color:#fff;padding:.7rem 1rem;border-radius:8px;z-index:100}.skip:focus{left:8px}
+    .topbar{position:sticky;top:0;z-index:20;height:68px;padding:0 max(1rem,calc((100vw - 1240px)/2));display:flex;align-items:center;gap:1.25rem;background:rgba(247,251,252,.88);border-bottom:1px solid rgba(27,73,101,.14);backdrop-filter:blur(18px)}
+    .brand{display:flex;align-items:center;gap:.7rem;color:var(--deep);font-weight:700;letter-spacing:.04em;white-space:nowrap}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--deep);background:linear-gradient(145deg,var(--pale),var(--teal));font-size:.8rem}.brand small{display:block;color:var(--rich);font-size:.63rem;letter-spacing:.14em}
+    .toplinks{display:flex;align-items:center;gap:1rem;margin-left:auto}.toplinks a{font-size:.86rem;font-weight:600;color:var(--rich)}.top-search{width:min(220px,22vw);border:1px solid var(--line);border-radius:999px;padding:.48rem .85rem;background:#fff;color:var(--ink)}.top-search:focus,.control:focus,.base-input:focus{outline:3px solid rgba(98,182,203,.35);border-color:var(--teal)}
+    .mobile-toc{display:none;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--deep);padding:.45rem .65rem}
+    .shell{max-width:1240px;margin:auto;padding:1.25rem}.hero{position:relative;overflow:hidden;padding:clamp(1.7rem,4vw,3.5rem);border-radius:26px;color:#edfafd;background:linear-gradient(125deg,var(--deep),#12395a 63%,var(--rich));box-shadow:0 20px 60px rgba(11,31,59,.22)}.hero:after{content:"";position:absolute;width:460px;height:460px;right:-130px;top:-270px;border:70px solid rgba(190,233,232,.12);border-radius:50%}.eyebrow{margin:0 0 .7rem;color:var(--pale);font-size:.76rem;font-weight:700;letter-spacing:.15em}.hero h1{position:relative;margin:0;font-size:clamp(2rem,5vw,4.35rem);letter-spacing:-.065em;line-height:1}.hero h1 span{color:var(--teal)}.hero p{position:relative;max-width:620px;margin:1rem 0 1.5rem;color:#d2ecf0;font-size:1.1rem}.base-row{position:relative;display:flex;gap:.55rem;max-width:650px;padding:.45rem;border:1px solid rgba(190,233,232,.32);border-radius:12px;background:rgba(1,16,36,.28)}.base-row label{position:absolute;left:-999px}.base-input{min-width:0;flex:1;border:0;background:transparent;color:#fff;font:500 .85rem var(--mono);padding:.4rem}.copy-btn,.button{border:0;border-radius:9px;padding:.6rem .9rem;font-weight:700}.copy-btn{color:var(--deep);background:var(--pale)}.hero-links{position:relative;display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.1rem}.hero-links a{color:var(--pale);font-size:.88rem;font-weight:600}
+    .layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:2.25rem;margin-top:2rem}.toc{position:sticky;top:92px;align-self:start;padding:1rem;background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:var(--radius)}.toc b{display:block;margin:0 .55rem .5rem;color:var(--rich);font-size:.72rem;letter-spacing:.12em}.toc a{display:block;padding:.5rem .55rem;border-radius:8px;color:var(--muted);font-size:.88rem}.toc a:hover{background:var(--pale);color:var(--deep);text-decoration:none}.content{min-width:0}.doc-section{margin-bottom:2.25rem}.section-label{color:#247287;font-size:.74rem;font-weight:700;letter-spacing:.13em}.doc-section h2{margin:.2rem 0 .55rem;color:var(--deep);font-size:clamp(1.55rem,3vw,2.2rem);letter-spacing:-.04em}.intro{max-width:760px;margin:0 0 1.1rem;color:var(--muted)}
+    .card{padding:1.15rem;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 26px rgba(11,31,59,.05)}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.step{padding:1.15rem;border-radius:13px;background:linear-gradient(145deg,#fff,#eff9fa);border:1px solid var(--line)}.step-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--pale);font:600 .75rem var(--mono)}.step h3{margin:.65rem 0 .3rem;font-size:1rem}.step p{margin:0;color:var(--muted);font-size:.9rem}
+    code,pre,.mono{font-family:var(--mono)}.code{margin:1rem 0 0;padding:1rem;overflow:auto;border-radius:12px;background:#091d35;color:#c9edf1;font-size:.78rem;line-height:1.65}.code .dim{color:#8cb4bd}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:.75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{color:var(--rich);font-size:.75rem;letter-spacing:.05em}td code{font-size:.78rem;color:#174f69}.auth-type,.method,.tag{display:inline-flex;align-items:center;border-radius:999px;padding:.2rem .52rem;font-size:.68rem;font-weight:700;white-space:nowrap}.auth-public{background:#edf5f5;color:#28605f}.auth-apiKey{background:#e9f4f9;color:#17617d}.auth-jwt{background:#eeeaf8;color:#563e82}.GET{background:#d9f2f5;color:#12677a}.POST{background:#dbf4e8;color:#166b50}.PUT{background:#fff0d7;color:#9a5b00}.PATCH{background:#efe8fa;color:#684492}.DELETE{background:#fbe2e5;color:#a52f42}.tag{margin:.1rem;background:#edf5f7;color:#426071}.notice{padding:.9rem 1rem;border-left:4px solid var(--teal);border-radius:0 10px 10px 0;background:#e9f7f8;color:#285766;font-size:.9rem}.error-code{font:600 .85rem var(--mono);color:var(--deep)}
+    .explorer{padding:1rem;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.filters{display:grid;grid-template-columns:minmax(180px,2fr) 1fr 1fr 1fr;gap:.6rem;margin-bottom:1rem}.control{width:100%;padding:.65rem .75rem;color:var(--ink);border:1px solid var(--line);border-radius:9px;background:#fff}.catalog-status{margin:.3rem 0 1rem;color:var(--muted);font-size:.85rem}.category-heading{margin:1.45rem 0 .6rem;color:var(--deep);font-size:1.15rem}.endpoint{margin:.65rem 0;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}.endpoint summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.65rem;align-items:center;padding:.85rem;list-style:none;cursor:pointer}.endpoint summary::-webkit-details-marker{display:none}.endpoint summary:focus-visible{outline:3px solid rgba(98,182,203,.45);outline-offset:-3px}.route{min-width:0;font:500 .8rem var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.endpoint-name{display:block;color:var(--muted);font-size:.76rem}.endpoint-content{padding:0 .9rem 1rem;border-top:1px solid var(--line)}.endpoint-content p{color:var(--muted);font-size:.9rem}.meta{display:flex;flex-wrap:wrap;gap:.3rem}.curl-box{position:relative;margin-top:.75rem}.curl-box pre{margin:0;padding:1rem 4.7rem 1rem 1rem;overflow:auto;border-radius:10px;background:#0a203a;color:#c7edf0;font-size:.75rem;white-space:pre-wrap;word-break:break-word}.curl-box button{position:absolute;right:.5rem;top:.5rem;border:1px solid rgba(190,233,232,.4);border-radius:7px;padding:.35rem .55rem;background:#163b58;color:#d7f3f3;font-size:.72rem}.try-row{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-top:.8rem}.try-row .button{background:var(--deep);color:#fff}.try-row .button:hover{background:var(--rich)}.try-result{display:none;margin-top:.7rem;padding:.75rem;border-radius:9px;background:#f2f8f9}.try-result.show{display:block}.try-status{font:600 .8rem var(--mono)}.try-result pre{max-height:260px;margin:.55rem 0 0;overflow:auto;font-size:.74rem;white-space:pre-wrap}
+    .guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.guide-grid .card h3{margin:.1rem 0 .55rem;color:var(--deep)}.guide-grid p,.guide-grid li{color:var(--muted);font-size:.9rem}.guide-grid ul{padding-left:1.1rem}.footer{margin-top:3.5rem;padding:2rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}.footer strong{color:var(--deep)}.footer a{margin-right:1rem}.empty{padding:1.5rem;text-align:center;color:var(--muted)}
+    @media(max-width:850px){.toplinks a:not(.portal-link),.top-search{display:none}.mobile-toc{display:block;margin-left:auto}.layout{grid-template-columns:1fr;gap:0}.toc{display:none}.grid-3,.guide-grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.endpoint summary{grid-template-columns:auto minmax(0,1fr) auto}.endpoint summary>.auth-type{display:none}.shell{padding:1rem}.hero{border-radius:18px}.topbar{padding:0 1rem}.hero h1{font-size:2.4rem}}@media(max-width:500px){.filters{grid-template-columns:1fr}.base-row{flex-direction:column}.copy-btn{width:100%}.endpoint summary{gap:.45rem;padding:.75rem}.method{font-size:.62rem}.route{font-size:.7rem}.guide-grid{gap:.75rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Inicio de Integracorp API"><span class="brand-mark">IC</span><span>INTEGRACORP<small>API DOCUMENTATION</small></span></a>
+    <nav class="toplinks" aria-label="Navegación principal">
+      <a href="#empezar">Empezar</a><a href="#auth">Autenticación</a><a href="#explorador">Endpoints</a><a href="/docs/instalacion.html">Instalación</a><a class="portal-link" href="/docs/index.html">Portal paciente</a>
+      <label><span class="skip">Buscar endpoints</span><input class="top-search" id="globalSearch" type="search" placeholder="Buscar endpoint…"></label>
+    </nav>
+    <button class="mobile-toc" id="tocButton" aria-expanded="false" aria-controls="mobileNav">Secciones</button>
+  </header>
+  <nav id="mobileNav" hidden aria-label="Secciones móviles" class="card" style="position:fixed;top:76px;right:1rem;z-index:30;padding:.55rem"><a href="#empezar">Empezar</a><a href="#auth">Autenticación</a><a href="#convenciones">Convenciones</a><a href="#explorador">Endpoints</a><a href="#guias">Guías</a></nav>
+  <div class="shell">
+    <section class="hero" id="inicio">
+      <p class="eyebrow">REFERENCIA DE INTEGRACIÓN · <span id="version">VERSIÓN ACTUAL</span></p>
+      <h1>INTEGRACORP <span>API</span></h1>
+      <p>Una referencia clara para consultar recursos, automatizar comunicaciones y conectar experiencias de atención.</p>
+      <div class="base-row"><label for="baseUrl">URL base de la API</label><input class="base-input" id="baseUrl" aria-label="URL base de la API" spellcheck="false"><button class="copy-btn" data-copy="#baseUrl">Copiar</button></div>
+      <div class="hero-links"><a href="/docs/instalacion.html">Manual de instalación →</a><a href="/docs/index.html">Abrir Portal Paciente →</a><a href="/docs/openapi.json">OpenAPI JSON →</a><a href="/docs/api-catalog.json">Catálogo JSON →</a></div>
+    </section>
+    <div class="layout">
+      <aside class="toc" aria-label="Índice de documentación"><b>EN ESTA PÁGINA</b><a href="#empezar">Empezar</a><a href="#auth">Autenticación</a><a href="#convenciones">Convenciones</a><a href="#errores">Códigos de error</a><a href="#explorador">Explorador</a><a href="#guias">Guías detalladas</a></aside>
+      <main class="content" id="contenido">
+        <section class="doc-section" id="empezar">
+          <p class="section-label">01 · PRIMEROS PASOS</p><h2>Empieza con una petición</h2><p class="intro">La API responde JSON y usa la URL base del entorno actual. Elige el tipo de acceso correcto antes de integrar recursos protegidos.</p>
+          <div class="grid-3">
+            <article class="step"><span class="step-num">01</span><h3>Arranca la API</h3><p>Inicia el servicio y confirma su disponibilidad con el endpoint de salud.</p></article>
+            <article class="step"><span class="step-num">02</span><h3>Obtén credenciales</h3><p>Usa <strong>X-API-Key</strong> para integraciones o inicia sesión en el Portal para recibir un JWT.</p></article>
+            <article class="step"><span class="step-num">03</span><h3>Haz la primera petición</h3><p>Prueba una ruta pública y continúa con los recursos que necesitas.</p></article>
+          </div>
+          <pre class="code"><span class="dim"># Comprueba que el servicio está disponible</span>
+curl -sS "<span data-base></span>/api/health"
+
+<span class="dim"># Consulta un recurso con una API Key</span>
+curl -sS "<span data-base></span>/api/affiliates?page=1" \
+  -H "X-API-Key: TU_API_KEY"</pre>
+        </section>
+        <section class="doc-section" id="auth">
+          <p class="section-label">02 · SEGURIDAD</p><h2>Autenticación</h2><p class="intro">Cada endpoint declara el acceso que necesita. Nunca expongas claves o tokens en código cliente público.</p>
+          <div class="card table-wrap"><table><thead><tr><th>Tipo</th><th>Cuándo usarlo</th><th>Header exacto</th><th>Ejemplo</th></tr></thead><tbody>
+            <tr><td><span class="auth-type auth-public">Público</span></td><td>Salud, documentación y acceso inicial.</td><td>—</td><td><code>GET /api/health</code></td></tr>
+            <tr><td><span class="auth-type auth-apiKey">API Key</span></td><td>Integraciones de servidor y recursos administrativos.</td><td><code>X-API-Key: TU_API_KEY</code></td><td><code>curl -H "X-API-Key: …"</code></td></tr>
+            <tr><td><span class="auth-type auth-jwt">JWT</span></td><td>Sesiones de pacientes autenticados.</td><td><code>Authorization: Bearer TU_JWT</code></td><td><code>curl -H "Authorization: Bearer …"</code></td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="doc-section" id="convenciones">
+          <p class="section-label">03 · CONTRATO DE RESPUESTA</p><h2>Convenciones</h2>
+          <div class="grid-3">
+            <article class="card"><h3>Respuestas</h3><p class="intro">Éxito: <code>{ success: true, data }</code>. Error: <code>{ success: false, error, reason?, requestId? }</code>.</p></article>
+            <article class="card"><h3>Paginación</h3><p class="intro">Los recursos paginados aceptan <code>?page=1</code>. El límite es fijo: <code>10</code> registros por página.</p></article>
+            <article class="card"><h3>Edad y fechas</h3><p class="intro">Cuando se indique <code>age</code>, se calcula desde el campo de fecha documentado; conserva el formato de fecha esperado por el recurso.</p></article>
+          </div>
+          <div class="notice" style="margin-top:1rem"><strong>Rate limits y trazabilidad.</strong> Respeta los límites devueltos por el servicio. Ante un error, incluye el <code>requestId</code> al solicitar soporte para facilitar el seguimiento.</div>
+        </section>
+        <section class="doc-section" id="errores">
+          <p class="section-label">04 · RESPUESTAS HTTP</p><h2>Códigos de error</h2>
+          <div class="card table-wrap"><table><thead><tr><th>Código</th><th>Cuándo ocurre</th></tr></thead><tbody>
+            <tr><td class="error-code">400</td><td>Parámetros, cuerpo o formato de datos inválidos.</td></tr><tr><td class="error-code">401</td><td>Falta una credencial válida o el token expiró.</td></tr><tr><td class="error-code">403</td><td>La credencial es válida, pero no tiene permiso para la operación.</td></tr><tr><td class="error-code">404</td><td>La ruta o el recurso solicitado no existe.</td></tr><tr><td class="error-code">409</td><td>La operación entra en conflicto con el estado actual del recurso.</td></tr><tr><td class="error-code">429</td><td>Se excedió el límite de solicitudes; espera antes de reintentar.</td></tr><tr><td class="error-code">500</td><td>Error interno no previsto.</td></tr><tr><td class="error-code">501</td><td>La operación aún no está implementada en el servidor.</td></tr><tr><td class="error-code">502</td><td>Falló un proveedor o servicio aguas arriba, como SMTP.</td></tr><tr><td class="error-code">503</td><td>Servicio temporalmente no disponible o en mantenimiento.</td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="doc-section" id="explorador">
+          <p class="section-label">05 · CATÁLOGO VIVO</p><h2>Explorador de endpoints</h2><p class="intro">Filtra el catálogo, genera comandos cURL y prueba rutas directamente desde esta página. La API Key se guarda solo durante esta sesión del navegador.</p>
+          <div class="explorer">
+            <div class="filters"><input id="endpointSearch" class="control" type="search" placeholder="Buscar por nombre, ruta o categoría" aria-label="Buscar endpoints"><select id="categoryFilter" class="control" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select><select id="methodFilter" class="control" aria-label="Filtrar por método"><option value="">Todos los métodos</option><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select><select id="authFilter" class="control" aria-label="Filtrar por autenticación"><option value="">Todo acceso</option><option value="public">Público</option><option value="apiKey">API Key</option><option value="jwt">JWT</option></select></div>
+            <label for="apiKeyInput" class="section-label" style="letter-spacing:.06em">API KEY PARA PROBAR ENDPOINTS</label><input id="apiKeyInput" class="control" type="password" autocomplete="off" spellcheck="false" placeholder="Se conserva hasta que cierres esta pestaña">
+            <p id="catalogStatus" class="catalog-status" aria-live="polite">Cargando catálogo…</p><div id="endpointList"></div>
+          </div>
+        </section>
+        <section class="doc-section" id="guias">
+          <p class="section-label">06 · CASOS DE USO</p><h2>Guías detalladas</h2>
+          <div class="guide-grid">
+            <article class="card"><h3>Correos bulk</h3><p>Envía <code>multipart/form-data</code> a <code>POST /api/emails/bulk</code>. Incluye <code>recipients</code> y al menos <code>copy</code> o <code>image</code>; <code>subject</code> es opcional. Usa <code>dry_run=true</code> para validar sin entregar correos.</p><pre class="code">curl -X POST "<span data-base></span>/api/emails/bulk" \
+  -H "X-API-Key: TU_API_KEY" \
+  -F 'recipients=["cliente@ejemplo.com"]' \
+  -F 'subject=Información Integracorp' \
+  -F 'copy=Mensaje de prueba' \
+  -F 'dry_run=true'</pre><p><strong>Respuestas:</strong> <code>200</code> envío/procesamiento exitoso, <code>400</code> destinatarios o campos inválidos, <code>502</code> fallo del proveedor SMTP.</p></article>
+            <article class="card"><h3>WhatsApp</h3><p>Consulta la disponibilidad con <code>GET /api/notifications/whatsapp/status</code>. Para lotes, <code>POST /api/notifications/mass/send-batch</code> recibe hasta 50 destinatarios y responde <code>202 Accepted</code> cuando el lote queda en cola.</p><pre class="code">{
+  "channel": "whatsapp",
+  "recipients": ["584120000000", "584140000000"],
+  "title": "Información",
+  "copy": "Mensaje de campaña",
+  "delay_ms": 2500
+}</pre><p>Configura una pausa prudente entre mensajes; el retraso progresivo ayuda a evitar bloqueos por comportamiento automatizado.</p></article>
+            <article class="card"><h3>Recursos paginados</h3><p>Solicita <code>?page=1</code>; cada página contiene hasta 10 registros. Usa los valores de <code>pagination</code> para navegar sin suponer cuántas páginas existen.</p><pre class="code">{
+  "success": true,
+  "data": [{ "id": 1, "name": "…" }],
+  "pagination": {
+    "page": 1, "limit": 10,
+    "total": 42, "totalPages": 5
+  }
+}</pre></article>
+            <article class="card"><h3>Portal paciente</h3><p>El flujo es: iniciar sesión (cédula + clave) → recibir JWT → enviar el Bearer → consultar perfil o registrar historia. El portal maneja este intercambio de forma interactiva.</p><pre class="code">POST /api/auth/login
+{ "nro_identificacion": "V-12345678", "password": "clave-del-portal" }
+
+Authorization: Bearer &lt;token&gt;
+GET /api/me/profile
+GET /api/clinical-history
+POST /api/clinical-history   # onboarding; 409 si ya existe</pre><p><a href="/docs/index.html">Abrir el Portal Paciente para probar el flujo →</a></p></article>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer class="footer"><strong>INTEGRACORP API</strong> · <span id="footerVersion">versión actual</span> · © 2026 INTEGRACORP<br><span style="display:inline-block;margin-top:.4rem"><a href="/docs/instalacion.html">Manual de instalación</a><a href="/docs/index.html">Portal Paciente</a><a href="/docs/openapi.json">OpenAPI</a><a href="/docs/api-catalog.json">Catálogo JSON</a></span></footer>
+  </div>
+  <script>
+    (() => {
+      const base = window.location.origin;
+      const catalogUrl = '/docs/api-catalog.json';
+      const apiKeyStorage = 'integracorp_docs_api_key';
+      const fallback = [
+        { categoria: 'Salud', nombre: 'Estado de la API', metodo: 'GET', ruta: '/api/health', descripcion: 'Comprueba que el servicio está disponible.', auth: 'public' },
+        { categoria: 'Autenticación', nombre: 'Inicio de sesión', metodo: 'POST', ruta: '/api/auth/login', descripcion: 'Inicia sesión con cédula + clave del portal. Requiere patient_portal_authorized=1 (si no, 403). Devuelve un JWT.', auth: 'public', body: { nro_identificacion: 'V-12345678', password: 'clave-del-portal' } }
+      ];
+      let endpoints = [];
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
+      const authLabel = auth => ({ public: 'Público', apiKey: 'API Key', jwt: 'JWT' }[auth] || auth || 'Público');
+      const normalizedAuth = auth => String(auth || 'public').replace(/[\s_-]/g, '').toLowerCase() === 'apikey' ? 'apiKey' : String(auth || 'public').toLowerCase();
+
+      $('#baseUrl').value = base;
+      document.querySelectorAll('[data-base]').forEach(el => { el.textContent = base; });
+      $('#apiKeyInput').value = sessionStorage.getItem(apiKeyStorage) || '';
+      $('#apiKeyInput').addEventListener('input', event => sessionStorage.setItem(apiKeyStorage, event.target.value.trim()));
+      document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+        const input = $(button.dataset.copy);
+        try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand('copy'); }
+        const previous = button.textContent; button.textContent = 'Copiado'; setTimeout(() => { button.textContent = previous; }, 1400);
+      }));
+      $('#tocButton').addEventListener('click', () => {
+        const nav = $('#mobileNav'); const open = nav.hidden; nav.hidden = !open; $('#tocButton').setAttribute('aria-expanded', String(open));
+      });
+      $('#mobileNav').addEventListener('click', event => { if (event.target.matches('a')) { event.currentTarget.hidden = true; $('#tocButton').setAttribute('aria-expanded', 'false'); } });
+
+      function pathWithQuery(ep) {
+        const path = ep.ruta || ep.path || '/';
+        if (!ep.query) return path;
+        const params = new URLSearchParams(
+          typeof ep.query === 'string' ? ep.query : Object.entries(ep.query).map(([k, v]) => [k, String(v)])
+        );
+        return `${path}?${params.toString()}`;
+      }
+      function curlFor(ep) {
+        const auth = normalizedAuth(ep.auth);
+        const headers = auth === 'apiKey' ? ' \\\n  -H "X-API-Key: TU_API_KEY"' : auth === 'jwt' ? ' \\\n  -H "Authorization: Bearer TU_JWT"' : '';
+        const contentType = ep.contentType === 'multipart/form-data' ? '' : ep.body ? ' \\\n  -H "Content-Type: application/json"' : '';
+        const body = ep.body ? ` \\\n  -d '${JSON.stringify(ep.body)}'` : '';
+        return `curl -sS -X ${ep.metodo || ep.method || 'GET'} "${base}${pathWithQuery(ep)}"${headers}${contentType}${body}`;
+      }
+      function endpointCard(ep, index) {
+        const method = ep.metodo || ep.method || 'GET';
+        const path = ep.ruta || ep.path || '/';
+        const auth = normalizedAuth(ep.auth);
+        const tags = [ep.paginado && 'Paginado · 10', ep.calculaEdad && 'Calcula age', ep.tabla && `Tabla: ${ep.tabla}`].filter(Boolean);
+        const id = `endpoint-${index}`;
+        return `<details class="endpoint"><summary><span class="method ${escapeHtml(method)}">${escapeHtml(method)}</span><span class="route">${escapeHtml(path)}<span class="endpoint-name">${escapeHtml(ep.nombre || 'Endpoint')}</span></span><span class="auth-type auth-${auth}">${escapeHtml(authLabel(auth))}</span><span aria-hidden="true">⌄</span></summary>
+          <div class="endpoint-content"><p>${escapeHtml(ep.descripcion || ep.notas || 'Sin descripción adicional.')}</p>${tags.length ? `<div class="meta">${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
+          ${ep.query ? `<p><strong>Query:</strong> <code>${escapeHtml(typeof ep.query === 'string' ? ep.query : JSON.stringify(ep.query))}</code></p>` : ''}
+          <div class="curl-box"><pre id="curl-${id}">${escapeHtml(curlFor(ep))}</pre><button type="button" data-curl="${id}">Copiar cURL</button></div>
+          <div class="try-row">${auth === 'apiKey' ? '' : auth === 'jwt' ? '<a class="button" href="/docs/index.html">Abrir Portal Paciente</a>' : ''}<button class="button" type="button" data-try="${index}">Probar</button></div>
+          <div class="try-result" id="result-${index}" aria-live="polite"></div></div></details>`;
+      }
+      function render() {
+        const term = $('#endpointSearch').value.trim().toLocaleLowerCase();
+        const category = $('#categoryFilter').value;
+        const method = $('#methodFilter').value;
+        const auth = $('#authFilter').value;
+        const filtered = endpoints.filter(ep => {
+          const haystack = [ep.nombre, ep.ruta || ep.path, ep.categoria].join(' ').toLocaleLowerCase();
+          return (!term || haystack.includes(term)) && (!category || ep.categoria === category) && (!method || (ep.metodo || ep.method) === method) && (!auth || normalizedAuth(ep.auth) === auth);
+        });
+        const groups = filtered.reduce((acc, ep) => { (acc[ep.categoria || 'Otros'] ||= []).push(ep); return acc; }, {});
+        $('#endpointList').innerHTML = filtered.length ? Object.entries(groups).map(([name, items]) => `<section><h3 class="category-heading">${escapeHtml(name)}</h3>${items.map(ep => endpointCard(ep, endpoints.indexOf(ep))).join('')}</section>`).join('') : '<p class="empty">No hay endpoints que coincidan con los filtros.</p>';
+        document.querySelectorAll('[data-curl]').forEach(button => button.addEventListener('click', async () => {
+          const text = $(`#curl-${button.dataset.curl}`).textContent; await navigator.clipboard.writeText(text); const original = button.textContent; button.textContent = 'Copiado'; setTimeout(() => button.textContent = original, 1400);
+        }));
+        document.querySelectorAll('[data-try]').forEach(button => button.addEventListener('click', () => tryEndpoint(endpoints[Number(button.dataset.try)], Number(button.dataset.try), button)));
+      }
+      async function tryEndpoint(ep, index, button) {
+        if (auth === 'jwt') { result.className = 'try-result show'; result.innerHTML = '<span class="try-status">JWT requerido</span><pre>Inicia sesión en el Portal Paciente para obtener un token Bearer.</pre>'; return; }
+        if (auth === 'apiKey' && !$('#apiKeyInput').value.trim()) { result.className = 'try-result show'; result.innerHTML = '<span class="try-status">API Key requerida</span><pre>Escribe una API Key arriba antes de realizar esta prueba.</pre>'; return; }
+        button.disabled = true; button.textContent = 'Probando…'; result.className = 'try-result show'; result.innerHTML = '<span class="try-status">Enviando solicitud…</span>';
+        const headers = { Accept: 'application/json' };
+        if (auth === 'apiKey') headers['X-API-Key'] = $('#apiKeyInput').value.trim();
+        const method = ep.metodo || ep.method || 'GET'; let body;
+        if (ep.body && !['GET', 'HEAD'].includes(method)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(ep.body); }
+        try {
+          // La prueba usa la misma URL base visible para que respete el entorno actual.
+          const response = await fetch(`${base}${pathWithQuery(ep)}`, { method, headers, body });
+          const raw = await response.text(); let data = raw;
+          try { data = JSON.stringify(JSON.parse(raw), null, 2); } catch { /* Se muestra texto si la respuesta no es JSON. */ }
+          result.innerHTML = `<span class="try-status" style="color:${response.ok ? 'var(--green)' : 'var(--red)'}">${response.status} ${escapeHtml(response.statusText)}</span><pre>${escapeHtml(data || '(respuesta vacía)')}</pre>`;
+        } catch (error) { result.innerHTML = `<span class="try-status" style="color:var(--red)">Error de red</span><pre>${escapeHtml(error.message)}</pre>`; }
+        finally { button.disabled = false; button.textContent = 'Probar'; }
+      }
+      function populateCategories() {
+        const select = $('#categoryFilter'); const categories = [...new Set(endpoints.map(ep => ep.categoria).filter(Boolean))].sort();
+        select.innerHTML = '<option value="">Todas las categorías</option>' + categories.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
+      }
+      async function loadCatalog() {
+        try {
+          const response = await fetch(catalogUrl, { headers: { Accept: 'application/json' } });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const catalog = await response.json();
+          if (!Array.isArray(catalog.data)) throw new Error('El catálogo no contiene una lista válida.');
+          endpoints = catalog.data; $('#version').textContent = catalog.version ? `V${catalog.version}` : 'VERSIÓN ACTUAL'; $('#footerVersion').textContent = catalog.version ? `versión ${catalog.version}` : 'versión actual';
+          $('#catalogStatus').textContent = `${catalog.count ?? endpoints.length} endpoints cargados desde el catálogo público.`;
+        } catch (error) {
+          endpoints = fallback;
+          $('#catalogStatus').textContent = 'No se pudo cargar el catálogo ahora. Mostramos una referencia mínima para que puedas comenzar.';
+        }
+        populateCategories(); render();
+      }
+      ['endpointSearch', 'categoryFilter', 'methodFilter', 'authFilter'].forEach(id => $(`#${id}`).addEventListener('input', render));
+      $('#globalSearch').addEventListener('input', event => { $('#endpointSearch').value = event.target.value; render(); if (event.target.value) $('#explorador').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>

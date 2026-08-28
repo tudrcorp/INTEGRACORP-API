@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1F3B">
+  <meta name="description" content="Documentación del Portal del Paciente API — guía clara y pruebas en vivo.">
+  <title>Portal del Paciente — Documentación API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --deep-azure: #0B1F3B;
+      --rich-azure: #1B4965;
+      --soft-teal: #62B6CB;
+      --pale-teal: #BEE9E8;
+      --white: #FFFFFF;
+
+      --bg-0: #071526;
+      --bg-1: #0B1F3B;
+      --glass: rgba(255, 255, 255, 0.045);
+      --glass-strong: rgba(255, 255, 255, 0.09);
+      --glass-tint: rgba(98, 182, 203, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.32);
+      --glass-border-soft: rgba(190, 233, 232, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.55);
+      --glass-blur: 40px;
+      --glass-saturate: 185%;
+      --text: #F4FBFA;
+      --text-soft: rgba(190, 233, 232, 0.9);
+      --muted: rgba(190, 233, 232, 0.68);
+      --accent: #62B6CB;
+      --accent-soft: rgba(98, 182, 203, 0.18);
+      --ok: #7DDEA8;
+      --warn: #F6C86A;
+      --danger: #F07178;
+      --shadow: 0 22px 60px rgba(7, 21, 38, 0.35);
+      --shadow-soft: 0 10px 36px rgba(7, 21, 38, 0.22);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --nav-h: 64px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --font: "DM Sans", "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+      --get: #62B6CB;
+      --post: #7DDEA8;
+      --put: #F6C86A;
+      --patch: #B8A4F5;
+      --delete: #F07178;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      background:
+        radial-gradient(900px 520px at 8% -8%, rgba(98, 182, 203, 0.28), transparent 55%),
+        radial-gradient(700px 420px at 92% 4%, rgba(27, 73, 101, 0.7), transparent 50%),
+        radial-gradient(600px 380px at 50% 100%, rgba(190, 233, 232, 0.08), transparent 55%),
+        linear-gradient(165deg, var(--bg-0) 0%, var(--deep-azure) 42%, var(--rich-azure) 100%);
+      background-attachment: fixed;
+      padding-bottom: calc(84px + var(--safe-b));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    a { color: var(--soft-teal); text-decoration: none; }
+    a:hover { color: var(--pale-teal); }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.48;
+      pointer-events: none;
+      z-index: 0;
+      animation: float 14s ease-in-out infinite;
+    }
+    .orb-a { width: 340px; height: 340px; background: #62B6CB; top: 8%; left: -100px; }
+    .orb-b { width: 400px; height: 400px; background: #1B4965; bottom: 6%; right: -120px; animation-delay: -5s; }
+    .orb-c { width: 260px; height: 260px; background: #BEE9E8; top: 48%; left: 38%; opacity: 0.22; animation-delay: -9s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-24px) scale(1.05); }
+    }
+
+    @keyframes glassIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass {
+      position: relative;
+      background:
+        linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 42%, rgba(98,182,203,0.06) 100%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        var(--shadow-soft),
+        0 0 0 1px rgba(255,255,255,0.04),
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 0 rgba(255,255,255,0.06),
+        inset 1px 0 0 rgba(255,255,255,0.08),
+        inset -1px 0 0 rgba(255,255,255,0.03);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.08);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.08);
+      border-radius: var(--radius);
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 26%, transparent 58%);
+      opacity: 0.85;
+    }
+
+    .glass-soft {
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03) 55%, rgba(98,182,203,0.05));
+      border: 1px solid var(--glass-border-soft);
+      backdrop-filter: blur(28px) saturate(170%) brightness(1.06);
+      -webkit-backdrop-filter: blur(28px) saturate(170%) brightness(1.06);
+      border-radius: var(--radius-sm);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.35),
+        inset 0 -1px 0 rgba(255,255,255,0.05),
+        0 8px 24px rgba(7, 21, 38, 0.18);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0 1rem;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: rgba(11, 31, 59, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+      backdrop-filter: blur(32px) saturate(190%) brightness(1.05);
+      -webkit-backdrop-filter: blur(32px) saturate(190%) brightness(1.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background:
+        linear-gradient(145deg, rgba(190,233,232,0.55), rgba(98,182,203,0.25)),
+        var(--rich-azure);
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 8px 20px rgba(7,21,38,0.35), inset 0 1px 0 rgba(255,255,255,0.5);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--deep-azure);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .token-pill {
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid rgba(190,233,232,0.25);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .token-pill.on { color: var(--ok); border-color: rgba(125,222,168,0.4); }
+    .token-pill.off { color: var(--warn); }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.65rem 1.05rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      color: var(--text);
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(145deg, rgba(190,233,232,0.95), rgba(98,182,203,0.9));
+      color: var(--deep-azure);
+      box-shadow: 0 10px 24px rgba(98,182,203,0.28), inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    .btn-primary:hover { box-shadow: 0 12px 28px rgba(98,182,203,0.38); }
+
+    .btn-glass {
+      background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+    }
+
+    .btn-glass:hover {
+      background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
+      border-color: rgba(190,233,232,0.5);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 14px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+    }
+
+    /* —— Hero —— */
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      padding: 1.35rem 1.15rem;
+      margin: 0 0 1.25rem;
+      overflow: visible;
+      background:
+        linear-gradient(150deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.05) 38%, rgba(98,182,203,0.07) 100%) !important;
+      border: 1px solid rgba(255,255,255,0.34);
+      box-shadow:
+        0 16px 48px rgba(7, 21, 38, 0.28),
+        inset 0 1px 0 rgba(255,255,255,0.55),
+        inset 0 -1px 0 rgba(255,255,255,0.08);
+      backdrop-filter: blur(48px) saturate(200%) brightness(1.1) !important;
+      -webkit-backdrop-filter: blur(48px) saturate(200%) brightness(1.1) !important;
+    }
+
+    .hero-intro,
+    .steps {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      min-width: 0;
+      height: auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pale-teal);
+      margin-bottom: 0.7rem;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.45rem, 6.5vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.65rem;
+      max-width: 22ch;
+    }
+
+    .hero .lead {
+      color: var(--text-soft);
+      max-width: 48ch;
+      font-size: 0.95rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin: 0;
+      padding: 0.85rem 0.8rem 0.75rem;
+      border-radius: 20px;
+      background:
+        linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 50%, rgba(98,182,203,0.06) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.42),
+        inset 0 -1px 0 rgba(255,255,255,0.05),
+        0 12px 32px rgba(7, 21, 38, 0.2);
+      backdrop-filter: blur(30px) saturate(180%) brightness(1.08);
+      -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.08);
+    }
+
+    .steps-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0 0.1rem;
+    }
+
+    .steps-label strong {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pale-teal);
+    }
+
+    .steps-label span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 0.8rem;
+      align-items: center;
+      padding: 0.9rem 0.95rem;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--deep-azure);
+      background: linear-gradient(145deg, #E8FAF9, var(--soft-teal));
+      box-shadow:
+        0 8px 18px rgba(98, 182, 203, 0.28),
+        inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .step-copy { min-width: 0; }
+
+    .step strong {
+      display: block;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.2rem;
+      line-height: 1.25;
+    }
+
+    .step span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    .session-card {
+      padding: 1.1rem 1.15rem;
+      margin-bottom: 1rem;
+      animation: glassIn 0.6s ease both;
+    }
+
+    .session-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .session-card .hint {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .field-row {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--pale-teal);
+      margin-bottom: 0.35rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      font: inherit;
+      color: var(--text);
+      background: rgba(7, 21, 38, 0.45);
+      border: 1px solid rgba(190, 233, 232, 0.22);
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      min-height: 44px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(98, 182, 203, 0.7);
+      box-shadow: 0 0 0 3px rgba(98, 182, 203, 0.2);
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .field-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .section {
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+      animation: glassIn 0.55s ease both;
+    }
+
+    .section-head {
+      margin-bottom: 0.95rem;
+    }
+
+    .section-head h2 {
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .endpoint {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .endpoint:last-child { margin-bottom: 0; }
+
+    .endpoint.open {
+      border-color: rgba(190, 233, 232, 0.45);
+      box-shadow:
+        0 12px 32px rgba(7, 21, 38, 0.22),
+        inset 0 1px 0 rgba(255,255,255,0.28);
+      background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(98,182,203,0.06));
+    }
+
+    .endpoint-summary {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.65rem;
+      align-items: center;
+      padding: 0.85rem 0.9rem;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      min-height: 64px;
+    }
+
+    .endpoint-summary:hover { background: rgba(255,255,255,0.04); }
+
+    .method {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 4.4rem;
+      height: 28px;
+      padding: 0 0.5rem;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--deep-azure);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+
+    .GET { background: var(--get); }
+    .POST { background: var(--post); }
+    .PUT { background: var(--put); }
+    .PATCH { background: var(--patch); color: #1a1230; }
+    .DELETE { background: var(--delete); color: #2a0c10; }
+
+    .ep-title {
+      min-width: 0;
+    }
+
+    .ep-title strong {
+      display: block;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ep-title .path {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.1rem;
+    }
+
+    .ep-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.25rem;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.22rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-public {
+      color: var(--warn);
+      background: rgba(246, 200, 106, 0.14);
+      border: 1px solid rgba(246, 200, 106, 0.35);
+    }
+
+    .badge-auth {
+      color: var(--ok);
+      background: rgba(125, 222, 168, 0.12);
+      border: 1px solid rgba(125, 222, 168, 0.35);
+    }
+
+    .chev {
+      width: 18px;
+      height: 18px;
+      opacity: 0.65;
+      transition: transform 0.2s ease;
+    }
+
+    .endpoint.open .chev { transform: rotate(180deg); }
+
+    .endpoint-body {
+      display: none;
+      padding: 0 0.95rem 1rem;
+      border-top: 1px solid rgba(190, 233, 232, 0.12);
+    }
+
+    .endpoint.open .endpoint-body { display: block; }
+
+    .plain {
+      margin: 0.85rem 0 0.75rem;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+
+    .tech-note {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .tech-note code, .mono {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--pale-teal);
+    }
+
+    .try-box {
+      padding: 0.9rem;
+      margin-top: 0.35rem;
+      background: linear-gradient(165deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02)) !important;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+    }
+
+    .try-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .try-head h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .try-grid {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .params-grid {
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .response-panel {
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    .response-panel.show { display: block; }
+
+    .response-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .status-ok { color: var(--ok); }
+    .status-err { color: var(--danger); }
+    .latency { color: var(--muted); font-weight: 500; }
+
+    pre.response {
+      margin: 0;
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: rgba(7, 21, 38, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--pale-teal);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      overflow: auto;
+      max-height: 280px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .perf-grid {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .perf-item {
+      padding: 0.85rem 0.95rem;
+    }
+
+    .perf-item strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      font-size: 0.92rem;
+    }
+
+    .perf-item span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .glossary {
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .glossary dt {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--pale-teal);
+    }
+
+    .glossary dd {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: calc(0.65rem + var(--safe-b));
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.2rem;
+      padding: 0.45rem;
+      border-radius: 22px;
+      background: linear-gradient(165deg, rgba(255,255,255,0.12), rgba(11,31,59,0.25));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.4);
+      backdrop-filter: blur(36px) saturate(200%) brightness(1.08);
+      -webkit-backdrop-filter: blur(36px) saturate(200%) brightness(1.08);
+    }
+
+    .mobile-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      min-height: 52px;
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mobile-nav a svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.85;
+    }
+
+    .mobile-nav a.active,
+    .mobile-nav a:hover {
+      color: var(--pale-teal);
+      background: rgba(98, 182, 203, 0.16);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 21, 38, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      max-height: min(78vh, 640px);
+      border-radius: 24px 24px 0 0;
+      padding: 0.75rem 1rem calc(1.25rem + var(--safe-b));
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(11,31,59,0.35));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 0;
+      box-shadow: 0 -20px 50px rgba(7,21,38,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+      backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
+      -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
+      transform: translateY(110%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer.open { transform: translateY(0); }
+
+    .drawer-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(190,233,232,0.35);
+      margin: 0.15rem auto 0.85rem;
+    }
+
+    .drawer h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .toc-list {
+      display: grid;
+      gap: 0.35rem;
+      overflow: auto;
+      max-height: 55vh;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 0.75rem 0.85rem;
+      border-radius: 12px;
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-height: 44px;
+    }
+
+    .toc-list a:hover {
+      border-color: rgba(98,182,203,0.35);
+      background: rgba(98,182,203,0.12);
+    }
+
+    @media (min-width: 900px) {
+      body { padding-bottom: 2rem; }
+      .mobile-nav { display: none; }
+      #menuBtn { display: none; }
+      .token-pill { display: inline-flex; }
+
+      .layout {
+        grid-template-columns: 230px 1fr;
+        align-items: start;
+        gap: 1.15rem;
+      }
+
+      .sidebar {
+        display: block;
+        position: sticky;
+        top: calc(var(--nav-h) + 1rem);
+        padding: 1rem;
+      }
+
+      .sidebar h3 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 0.7rem;
+      }
+
+      .sidebar a {
+        display: block;
+        padding: 0.55rem 0.65rem;
+        border-radius: 10px;
+        color: var(--text-soft);
+        font-size: 0.88rem;
+        font-weight: 500;
+        margin-bottom: 0.15rem;
+      }
+
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: rgba(98,182,203,0.14);
+        color: var(--pale-teal);
+      }
+
+      .hero {
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1.75rem 1.7rem;
+      }
+
+      .hero-intro {
+        flex: 1.15 1 0;
+      }
+
+      .hero h2 {
+        max-width: none;
+        font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+      }
+
+      .hero .lead {
+        font-size: 1rem;
+      }
+
+      .hero-actions {
+        flex-direction: row;
+      }
+
+      .hero-actions .btn {
+        width: auto;
+        flex: 0 1 auto;
+        min-width: 148px;
+      }
+
+      .steps {
+        flex: 1 1 0;
+        max-width: 420px;
+        padding: 1rem 1.05rem 0.9rem;
+      }
+
+      .step {
+        background: linear-gradient(160deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+      }
+
+      .field-row.two {
+        grid-template-columns: 1fr auto;
+        align-items: end;
+      }
+
+      .params-grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .perf-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-a" aria-hidden="true"></div>
+  <div class="orb orb-b" aria-hidden="true"></div>
+  <div class="orb orb-c" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">PP</div>
+      <div>
+        <h1>Portal del Paciente</h1>
+        <p>Documentación de la API</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-glass" href="/docs/endpoints.html" style="text-decoration:none">Docs API completa</a>
+      <span id="tokenStatus" class="token-pill off" aria-live="polite">Sin sesión</span>
+      <button type="button" class="btn btn-glass btn-icon" id="menuBtn" aria-label="Abrir menú de secciones">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero glass" id="empezar">
+      <div class="hero-intro">
+        <div class="eyebrow">Integracorp · Guía fácil</div>
+        <h2>Entiende y prueba la API sin complicaciones</h2>
+        <p class="lead">
+          Esta página explica qué hace cada función del Portal del Paciente
+          en lenguaje sencillo, y te deja probarla al instante.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#sesion">Empezar en 3 pasos</a>
+          <a class="btn btn-glass" href="#endpoints">Ver funciones</a>
+          <a class="btn btn-glass" href="/docs/endpoints.html">API completa (métricas, WhatsApp…)</a>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-label">
+          <strong>Cómo empezar</strong>
+          <span>3 pasos</span>
+        </div>
+        <div class="step">
+          <div class="step-num" aria-hidden="true">1</div>
+          <div class="step-copy">
+            <strong>Inicia sesión de prueba</strong>
+            <span>Ingresa cédula y clave del portal (`patient_portal_password`) para obtener un acceso temporal (token).</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" aria-hidden="true">2</div>
+          <div class="step-copy">
+            <strong>Elige una función</strong>
+            <span>Abre cualquier tarjeta: verás qué hace y para qué sirve.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" aria-hidden="true">3</div>
+          <div class="step-copy">
+            <strong>Pulsa “Probar ahora”</strong>
+            <span>La API responde en vivo. Ideal para validar sin Postman.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar glass" aria-label="Índice de secciones">
+        <h3>Contenido</h3>
+        <a href="#empezar">Cómo empezar</a>
+        <a href="#sesion">Tu sesión</a>
+        <a href="#salud">Salud del sistema</a>
+        <a href="#auth">Inicio de sesión</a>
+        <a href="#perfil">Mi perfil</a>
+        <a href="#historia">Historia clínica</a>
+        <a href="#documentos">Documentos</a>
+        <a href="#citas">Citas</a>
+        <a href="#recordatorios">Recordatorios</a>
+        <a href="#ayuda">Ayuda</a>
+        <a href="#glosario">Palabras clave</a>
+        <a href="#rendimiento">Alto rendimiento</a>
+      </aside>
+
+      <main>
+        <section class="session-card glass" id="sesion">
+          <h3>Tu sesión de prueba</h3>
+          <p class="hint">
+            Algunas funciones piden “llave de acceso”. Aquí la obtienes una vez
+            y se usa automáticamente en las pruebas.
+          </p>
+          <div class="field-row two">
+            <div>
+              <label for="cedula">Cédula del paciente</label>
+              <input id="cedula" type="text" inputmode="text" autocomplete="username" placeholder="Ej: V-12345678" value="V-12345678">
+            </div>
+            <div>
+              <label for="portalPassword">Clave del portal</label>
+              <input id="portalPassword" type="password" autocomplete="current-password" placeholder="patient_portal_password">
+            </div>
+          </div>
+          <div class="field-actions" style="margin-top:0.85rem">
+            <button type="button" class="btn btn-primary" id="loginBtn">Obtener acceso</button>
+            <button type="button" class="btn btn-glass" id="clearTokenBtn">Borrar</button>
+          </div>
+          <div style="margin-top:0.85rem">
+            <label for="tokenInput">Token (se guarda en este navegador)</label>
+            <input id="tokenInput" type="text" spellcheck="false" placeholder="Se completa al iniciar sesión…">
+          </div>
+          <p class="tech-note" style="margin-top:0.7rem" id="loginFeedback" aria-live="polite"></p>
+        </section>
+
+        <div id="endpoints"></div>
+
+        <section class="section glass" id="glosario">
+          <div class="section-head">
+            <h2>Palabras clave, en simple</h2>
+            <p>Si no eres técnico, este mini-diccionario te ayuda a leer el resto.</p>
+          </div>
+          <dl class="glossary">
+            <dt>Endpoint / Función</dt>
+            <dd>Una acción concreta de la API (por ejemplo: “ver mi perfil”).</dd>
+            <dt>Token / JWT</dt>
+            <dd>Una llave temporal que demuestra que ya iniciaste sesión.</dd>
+            <dt>GET / POST / PUT / PATCH / DELETE</dt>
+            <dd>Tipos de acción: consultar, crear, reemplazar, cambiar algo puntual o borrar.</dd>
+            <dt>Público</dt>
+            <dd>Se puede usar sin iniciar sesión.</dd>
+            <dt>Requiere sesión</dt>
+            <dd>Necesita el token del paciente.</dd>
+          </dl>
+        </section>
+
+        <section class="section glass" id="rendimiento">
+          <div class="section-head">
+            <h2>Diseñado para mucha demanda</h2>
+            <p>Resumen de cómo la API se mantiene rápida y estable.</p>
+          </div>
+          <div class="perf-grid">
+            <div class="perf-item glass-soft"><strong>Varios núcleos</strong><span>Puede usar todos los procesadores del servidor.</span></div>
+            <div class="perf-item glass-soft"><strong>Base de datos eficiente</strong><span>Reutiliza conexiones MySQL en lugar de abrirlas cada vez.</span></div>
+            <div class="perf-item glass-soft"><strong>Sesiones livianas</strong><span>El JWT no necesita memoria compartida entre servidores.</span></div>
+            <div class="perf-item glass-soft"><strong>Caché inteligente</strong><span>Guarda respuestas frecuentes (perfil, ayuda) por unos segundos.</span></div>
+            <div class="perf-item glass-soft"><strong>Respuestas comprimidas</strong><span>Menos datos por la red = más velocidad.</span></div>
+            <div class="perf-item glass-soft"><strong>Límite de uso</strong><span>Protege el login y el resto de rutas ante abusos.</span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      API desarrollada por <strong>INTEGRACORP</strong> · Todos los derechos reservados © 2026<br>
+      <span class="mono" style="opacity:0.8">integracorp-api · Portal del Paciente</span><br>
+      <a href="/docs/endpoints.html" style="opacity:0.9">Documentación completa</a>
+      · <a href="/docs/openapi.json" style="opacity:0.9">OpenAPI</a>
+      · <a href="/docs/instalacion.html" style="opacity:0.9">Manual de instalación</a>
+      · <a href="/docs/api-catalog.json" style="opacity:0.9">Catálogo JSON</a>
+    </footer>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegación rápida">
+    <a href="#empezar" data-nav="empezar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+      Inicio
+    </a>
+    <a href="#sesion" data-nav="sesion">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 19.5c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>
+      Sesión
+    </a>
+    <a href="#endpoints" data-nav="endpoints">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h14"/></svg>
+      Funciones
+    </a>
+    <a href="#glosario" data-nav="glosario">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>
+      Ayuda
+    </a>
+    <a href="#menu" id="mobileMenuLink" data-nav="menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      Menú
+    </a>
+  </nav>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-label="Menú de secciones">
+    <div class="drawer-handle" aria-hidden="true"></div>
+    <h3>Ir a una sección</h3>
+    <div class="toc-list">
+      <a href="#empezar">Cómo empezar</a>
+      <a href="#sesion">Tu sesión</a>
+      <a href="#salud">Salud del sistema</a>
+      <a href="#auth">Inicio de sesión</a>
+      <a href="#perfil">Mi perfil</a>
+      <a href="#historia">Historia clínica</a>
+      <a href="#documentos">Documentos</a>
+      <a href="#citas">Citas</a>
+      <a href="#recordatorios">Recordatorios</a>
+      <a href="#ayuda">Ayuda y contactos</a>
+      <a href="#glosario">Palabras clave</a>
+      <a href="#rendimiento">Alto rendimiento</a>
+    </div>
+  </aside>
+
+  <script>
+    const TOKEN_KEY = 'pp_api_docs_token';
+    const CEDULA_KEY = 'pp_api_docs_cedula';
+
+    const CATEGORIES = [
+      {
+        id: 'salud',
+        title: 'Salud del sistema',
+        lead: 'Sirve para saber si la API está viva y si puede hablar con la base de datos. Ideal para monitoreo.',
+      },
+      {
+        id: 'auth',
+        title: 'Inicio de sesión',
+        lead: 'Aquí el paciente entra con cédula + clave del portal y recibe una llave temporal (JWT) para el resto de funciones.',
+      },
+      {
+        id: 'perfil',
+        title: 'Mi perfil',
+        lead: 'Datos personales y de afiliación del paciente autenticado.',
+      },
+      {
+        id: 'historia',
+        title: 'Historia clínica',
+        lead: 'Consulta el último registro o registra la historia inicial (onboarding obligatorio del portal).',
+      },
+      {
+        id: 'documentos',
+        title: 'Documentos',
+        lead: 'Casos, listados, subida y descarga segura de archivos del paciente.',
+      },
+      {
+        id: 'citas',
+        title: 'Citas médicas',
+        lead: 'Citas agendadas por el equipo de Operaciones TDG desde el panel de coordinación.',
+      },
+      {
+        id: 'recordatorios',
+        title: 'Recordatorios',
+        lead: 'Crear, editar, pausar o eliminar avisos de medicación y citas.',
+      },
+      {
+        id: 'ayuda',
+        title: 'Ayuda y contactos',
+        lead: 'Contactos de operaciones y enlaces rápidos a WhatsApp.',
+      },
+    ];
+
+    const ENDPOINTS = [
+      {
+        id: 'health',
+        category: 'salud',
+        name: '¿La API está funcionando?',
+        simple: 'Responde si el servicio está activo. No necesita sesión.',
+        method: 'GET',
+        path: '/api/health',
+        auth: false,
+        notes: 'Estado del proceso Node',
+      },
+      {
+        id: 'health-db',
+        category: 'salud',
+        name: '¿La base de datos responde?',
+        simple: 'Hace un ping a MySQL y muestra la latencia.',
+        method: 'GET',
+        path: '/api/health/db',
+        auth: false,
+        notes: 'Ping al pool MySQL',
+      },
+      {
+        id: 'login',
+        category: 'auth',
+        name: 'Entrar con cédula y clave',
+        simple: 'El paciente inicia sesión con nro_identificacion + password (texto plano en patient_portal_password). Devuelve el token.',
+        method: 'POST',
+        path: '/api/auth/login',
+        auth: false,
+        bodyType: 'json',
+        defaultBody: { nro_identificacion: 'V-12345678', password: 'clave-del-portal' },
+        notes: 'Rate limit estricto · alias patient_portal_password',
+        onSuccess(data) {
+          const token = data && data.data && data.data.token;
+          if (token) setToken(token);
+        },
+      },
+      {
+        id: 'auth-me',
+        category: 'auth',
+        name: '¿Quién soy?',
+        simple: 'Devuelve el paciente asociado al token actual.',
+        method: 'GET',
+        path: '/api/auth/me',
+        auth: true,
+      },
+      {
+        id: 'logout',
+        category: 'auth',
+        name: 'Cerrar sesión',
+        simple: 'Confirma el cierre. En la práctica, el cliente debe borrar el token.',
+        method: 'POST',
+        path: '/api/auth/logout',
+        auth: true,
+        bodyType: 'none',
+      },
+      {
+        id: 'profile',
+        category: 'perfil',
+        name: 'Ver mi perfil',
+        simple: 'Datos personales y afiliación. Se puede cachear unos segundos.',
+        method: 'GET',
+        path: '/api/me/profile',
+        auth: true,
+        notes: 'Cache-Control privado ~60s',
+      },
+      {
+        id: 'clinical',
+        category: 'historia',
+        name: 'Ver antecedentes',
+        simple: 'Trae el último registro de historia clínica del paciente.',
+        method: 'GET',
+        path: '/api/clinical-history',
+        auth: true,
+      },
+      {
+        id: 'clinical-store',
+        category: 'historia',
+        name: 'Registrar historia (onboarding)',
+        simple: 'Alta inicial desde el wizard del portal. Responde 409 si ya existe historia.',
+        method: 'POST',
+        path: '/api/clinical-history',
+        auth: true,
+        bodyType: 'json',
+        defaultBody: {
+          no_allergies: true,
+          allergies: 'Ninguna conocida',
+          history_surgical: 'Ninguna',
+          tabaco: false,
+          alcohol: false,
+          drogas: false,
+          vacunas_recientes: false,
+        },
+        notes: 'Ownership por JWT · 201 creado / 409 conflicto',
+      },
+      {
+        id: 'clinical-pdf',
+        category: 'historia',
+        name: 'Descargar PDF de historia clínica',
+        simple: 'Descarga el PDF de antecedentes del paciente autenticado.',
+        method: 'GET',
+        path: '/api/clinical-history/pdf',
+        auth: true,
+        binary: true,
+        notes: 'Respuesta application/pdf',
+      },
+      {
+        id: 'documents',
+        category: 'documentos',
+        name: 'Listar documentos',
+        simple: 'Casos, documentos generales y un resumen para la pantalla Documentos.',
+        method: 'GET',
+        path: '/api/documents',
+        auth: true,
+      },
+      {
+        id: 'cases',
+        category: 'documentos',
+        name: 'Listar casos',
+        simple: 'Lista liviana de casos, útil para elegir a cuál subir un archivo.',
+        method: 'GET',
+        path: '/api/cases',
+        auth: true,
+      },
+      {
+        id: 'upload',
+        category: 'documentos',
+        name: 'Subir documento',
+        simple: 'Envía un archivo desde el celular o computador, con nombre y motivo.',
+        method: 'POST',
+        path: '/api/documents',
+        auth: true,
+        bodyType: 'multipart',
+        multipartFields: [
+          { key: 'document_name', label: 'Nombre del documento', type: 'text', value: 'Examen de laboratorio' },
+          { key: 'upload_reason', label: 'Motivo', type: 'text', value: 'Control médico' },
+          { key: 'telemedicine_case_id', label: 'ID de caso (opcional)', type: 'text', value: '' },
+          { key: 'document_file', label: 'Archivo', type: 'file' },
+        ],
+      },
+      {
+        id: 'download',
+        category: 'documentos',
+        name: 'Descargar documento',
+        simple: 'Descarga un archivo solo si pertenece al paciente de la sesión.',
+        method: 'GET',
+        path: '/api/documents/:source/:id/download',
+        auth: true,
+        pathParams: [
+          { key: 'source', label: 'Fuente', value: 'patient_upload' },
+          { key: 'id', label: 'ID del documento', value: '1' },
+        ],
+        binary: true,
+      },
+      {
+        id: 'appointments-list',
+        category: 'citas',
+        name: 'Ver citas operativas',
+        simple: 'Citas médicas agendadas por Operaciones TDG (operation_medical_appointments).',
+        method: 'GET',
+        path: '/api/appointments',
+        auth: true,
+      },
+      {
+        id: 'reminders-list',
+        category: 'recordatorios',
+        name: 'Ver recordatorios',
+        simple: 'Lista crónicos, específicos, citas e historial de notificaciones.',
+        method: 'GET',
+        path: '/api/reminders',
+        auth: true,
+      },
+      {
+        id: 'reminders-create',
+        category: 'recordatorios',
+        name: 'Crear recordatorio',
+        simple: 'Agrega un nuevo aviso para el paciente.',
+        method: 'POST',
+        path: '/api/reminders',
+        auth: true,
+        bodyType: 'json',
+        defaultBody: {
+          type: 'chronic_treatment',
+          title: 'Tomar medicamento',
+          medicine_name: 'Ejemplo',
+          dosage: '1 tableta',
+          schedule_times: ['08:00'],
+          schedule_days: [1, 2, 3, 4, 5],
+          channel_in_app: true,
+          channel_whatsapp: false,
+          channel_sms: false,
+          channel_push: false,
+        },
+      },
+      {
+        id: 'reminders-update',
+        category: 'recordatorios',
+        name: 'Actualizar recordatorio',
+        simple: 'Modifica un recordatorio existente.',
+        method: 'PUT',
+        path: '/api/reminders/:id',
+        auth: true,
+        pathParams: [{ key: 'id', label: 'ID del recordatorio', value: '1' }],
+        bodyType: 'json',
+        defaultBody: {
+          type: 'chronic_treatment',
+          title: 'Tomar medicamento (actualizado)',
+          medicine_name: 'Ejemplo',
+          dosage: '1 tableta',
+          schedule_times: ['09:00'],
+          schedule_days: [1, 2, 3, 4, 5],
+          channel_in_app: true,
+          channel_whatsapp: false,
+          channel_sms: false,
+          channel_push: false,
+        },
+      },
+      {
+        id: 'reminders-toggle',
+        category: 'recordatorios',
+        name: 'Activar o pausar',
+        simple: 'Enciende o apaga un recordatorio sin borrarlo.',
+        method: 'PATCH',
+        path: '/api/reminders/:id/toggle',
+        auth: true,
+        pathParams: [{ key: 'id', label: 'ID del recordatorio', value: '1' }],
+        bodyType: 'none',
+      },
+      {
+        id: 'reminders-delete',
+        category: 'recordatorios',
+        name: 'Eliminar recordatorio',
+        simple: 'Borra un recordatorio de forma permanente.',
+        method: 'DELETE',
+        path: '/api/reminders/:id',
+        auth: true,
+        pathParams: [{ key: 'id', label: 'ID del recordatorio', value: '1' }],
+      },
+      {
+        id: 'help',
+        category: 'ayuda',
+        name: 'Contactos de ayuda',
+        simple: 'Devuelve contactos de operaciones y URLs de WhatsApp listas para usar.',
+        method: 'GET',
+        path: '/api/help/contacts',
+        auth: true,
+        notes: 'Caché en memoria ~120s',
+      },
+    ];
+
+    const apiBase = window.location.origin;
+
+    function $(sel, root = document) { return root.querySelector(sel); }
+    function $all(sel, root = document) { return [...root.querySelectorAll(sel)]; }
+
+    function getToken() {
+      return ($('#tokenInput').value || localStorage.getItem(TOKEN_KEY) || '').trim();
+    }
+
+    function setToken(token) {
+      const value = (token || '').trim();
+      $('#tokenInput').value = value;
+      if (value) localStorage.setItem(TOKEN_KEY, value);
+      else localStorage.removeItem(TOKEN_KEY);
+      updateTokenStatus();
+    }
+
+    function updateTokenStatus() {
+      const has = Boolean(getToken());
+      const el = $('#tokenStatus');
+      el.textContent = has ? 'Sesión activa' : 'Sin sesión';
+      el.classList.toggle('on', has);
+      el.classList.toggle('off', !has);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildPath(template, root) {
+      let path = template;
+      $all('[data-param]', root).forEach((input) => {
+        const key = input.dataset.param;
+        path = path.replace(`:${key}`, encodeURIComponent(input.value.trim() || `:${key}`));
+      });
+      return path;
+    }
+
+    function renderEndpoints() {
+      const host = $('#endpoints');
+      host.innerHTML = CATEGORIES.map((cat) => {
+        const items = ENDPOINTS.filter((e) => e.category === cat.id);
+        return `
+          <section class="section glass" id="${cat.id}">
+            <div class="section-head">
+              <h2>${escapeHtml(cat.title)}</h2>
+              <p>${escapeHtml(cat.lead)}</p>
+            </div>
+            ${items.map(renderEndpoint).join('')}
+          </section>
+        `;
+      }).join('');
+
+      $all('.endpoint-summary').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.endpoint');
+          const willOpen = !card.classList.contains('open');
+          card.classList.toggle('open', willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+
+      $all('[data-try]').forEach((btn) => {
+        btn.addEventListener('click', () => tryEndpoint(btn.dataset.try));
+      });
+    }
+
+    function renderEndpoint(ep) {
+      const authBadge = ep.auth
+        ? '<span class="badge badge-auth">Requiere sesión</span>'
+        : '<span class="badge badge-public">Público</span>';
+
+      let fields = '';
+
+      if (ep.pathParams && ep.pathParams.length) {
+        fields += `<div class="params-grid ${ep.pathParams.length > 1 ? 'two' : ''}">` +
+          ep.pathParams.map((p) => `
+            <div>
+              <label for="${ep.id}-${p.key}">${escapeHtml(p.label)}</label>
+              <input id="${ep.id}-${p.key}" data-param="${escapeHtml(p.key)}" value="${escapeHtml(p.value || '')}">
+            </div>
+          `).join('') +
+          `</div>`;
+      }
+
+      if (ep.bodyType === 'json') {
+        fields += `
+          <div>
+            <label for="${ep.id}-body">Datos a enviar (JSON)</label>
+            <textarea id="${ep.id}-body" data-body>${escapeHtml(JSON.stringify(ep.defaultBody || {}, null, 2))}</textarea>
+          </div>`;
+      }
+
+      if (ep.bodyType === 'multipart') {
+        fields += `<div class="params-grid">` +
+          (ep.multipartFields || []).map((f) => {
+            if (f.type === 'file') {
+              return `
+                <div>
+                  <label for="${ep.id}-${f.key}">${escapeHtml(f.label)}</label>
+                  <input id="${ep.id}-${f.key}" type="file" data-file="${escapeHtml(f.key)}">
+                </div>`;
+            }
+            return `
+              <div>
+                <label for="${ep.id}-${f.key}">${escapeHtml(f.label)}</label>
+                <input id="${ep.id}-${f.key}" data-form="${escapeHtml(f.key)}" value="${escapeHtml(f.value || '')}">
+              </div>`;
+          }).join('') +
+          `</div>`;
+      }
+
+      return `
+        <article class="endpoint" id="ep-${ep.id}" data-endpoint="${ep.id}">
+          <button type="button" class="endpoint-summary" aria-expanded="false">
+            <span class="method ${ep.method}">${ep.method}</span>
+            <span class="ep-title">
+              <strong>${escapeHtml(ep.name)}</strong>
+              <span class="path">${escapeHtml(ep.path)}</span>
+            </span>
+            <span class="ep-meta">
+              ${authBadge}
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div class="endpoint-body">
+            <p class="plain">${escapeHtml(ep.simple)}</p>
+            ${ep.notes ? `<p class="tech-note">Detalle técnico: <code>${escapeHtml(ep.notes)}</code></p>` : ''}
+            <div class="try-box glass-soft">
+              <div class="try-head">
+                <h4>Probar esta función</h4>
+                <button type="button" class="btn btn-primary btn-sm" data-try="${ep.id}">Probar ahora</button>
+              </div>
+              <div class="try-grid">
+                ${fields || '<p class="tech-note">Sin parámetros adicionales. Solo pulsa el botón.</p>'}
+              </div>
+              <div class="response-panel" id="res-${ep.id}">
+                <div class="response-bar">
+                  <span class="status" id="status-${ep.id}"></span>
+                  <span class="latency" id="latency-${ep.id}"></span>
+                </div>
+                <pre class="response" id="out-${ep.id}"></pre>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    async function tryEndpoint(id) {
+      const ep = ENDPOINTS.find((e) => e.id === id);
+      if (!ep) return;
+
+      const card = document.querySelector(`[data-endpoint="${id}"]`);
+      card.classList.add('open');
+      const panel = $(`#res-${id}`);
+      const statusEl = $(`#status-${id}`);
+      const latencyEl = $(`#latency-${id}`);
+      const outEl = $(`#out-${id}`);
+      const tryBtn = card.querySelector('[data-try]');
+
+      if (ep.auth && !getToken()) {
+        panel.classList.add('show');
+        statusEl.textContent = 'Falta sesión';
+        statusEl.className = 'status status-err';
+        latencyEl.textContent = '';
+        outEl.textContent = 'Esta función necesita un token. Ve a “Tu sesión de prueba”, obtén acceso y vuelve a intentar.';
+        document.getElementById('sesion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      const path = buildPath(ep.path, card);
+      const url = apiBase + path;
+      const headers = { Accept: 'application/json' };
+      if (ep.auth) headers.Authorization = `Bearer ${getToken()}`;
+
+      let body;
+      if (ep.bodyType === 'json') {
+        const raw = ($(`#${id}-body`) || {}).value || '{}';
+        try {
+          JSON.parse(raw);
+        } catch {
+          panel.classList.add('show');
+          statusEl.textContent = 'JSON inválido';
+          statusEl.className = 'status status-err';
+          outEl.textContent = 'Revisa el formato del JSON antes de enviar.';
+          return;
+        }
+        headers['Content-Type'] = 'application/json';
+        body = raw;
+      }
+
+      if (ep.bodyType === 'multipart') {
+        const form = new FormData();
+        $all('[data-form]', card).forEach((input) => {
+          if (input.value !== '') form.append(input.dataset.form, input.value);
+        });
+        const fileInput = card.querySelector('[data-file]');
+        if (fileInput && fileInput.files[0]) {
+          form.append(fileInput.dataset.file, fileInput.files[0]);
+        } else {
+          panel.classList.add('show');
+          statusEl.textContent = 'Falta archivo';
+          statusEl.className = 'status status-err';
+          outEl.textContent = 'Selecciona un archivo para subir.';
+          return;
+        }
+        body = form;
+      }
+
+      tryBtn.disabled = true;
+      tryBtn.textContent = 'Probando…';
+      panel.classList.add('show');
+      statusEl.textContent = 'Enviando…';
+      statusEl.className = 'status';
+      latencyEl.textContent = '';
+      outEl.textContent = '';
+
+      const started = performance.now();
+      try {
+        const res = await fetch(url, {
+          method: ep.method,
+          headers,
+          body: ['GET', 'HEAD'].includes(ep.method) ? undefined : body,
+        });
+        const ms = Math.round(performance.now() - started);
+        const contentType = res.headers.get('content-type') || '';
+
+        statusEl.textContent = `${res.status} ${res.statusText || ''}`.trim();
+        statusEl.className = `status ${res.ok ? 'status-ok' : 'status-err'}`;
+        latencyEl.textContent = `${ms} ms · ${ep.method} ${path}`;
+
+        if (ep.binary || contentType.includes('application/octet-stream') || contentType.includes('pdf') || contentType.includes('image/')) {
+          const blob = await res.blob();
+          outEl.textContent = res.ok
+            ? `Archivo recibido (${blob.size} bytes, tipo: ${blob.type || contentType || 'desconocido'}).\nSi el navegador lo permite, se abrirá/descargará.`
+            : await blob.text();
+          if (res.ok) {
+            const objectUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = objectUrl;
+            a.download = `download-${Date.now()}`;
+            a.click();
+            URL.revokeObjectURL(objectUrl);
+          }
+        } else {
+          const text = await res.text();
+          let pretty = text;
+          try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch { /* keep raw */ }
+          outEl.textContent = pretty || '(respuesta vacía)';
+          if (ep.onSuccess && res.ok) {
+            try { ep.onSuccess(JSON.parse(text)); } catch { /* ignore */ }
+          }
+        }
+      } catch (err) {
+        statusEl.textContent = 'Error de red';
+        statusEl.className = 'status status-err';
+        latencyEl.textContent = '';
+        outEl.textContent = err.message || String(err);
+      } finally {
+        tryBtn.disabled = false;
+        tryBtn.textContent = 'Probar ahora';
+      }
+    }
+
+    async function quickLogin() {
+      const cedula = $('#cedula').value.trim();
+      const password = ($('#portalPassword') && $('#portalPassword').value) || '';
+      const feedback = $('#loginFeedback');
+      if (!cedula) {
+        feedback.textContent = 'Escribe una cédula para continuar.';
+        return;
+      }
+      if (!password) {
+        feedback.textContent = 'Escribe la clave del portal para continuar.';
+        return;
+      }
+      localStorage.setItem(CEDULA_KEY, cedula);
+      const btn = $('#loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Conectando…';
+      feedback.textContent = 'Solicitando acceso…';
+      const loginPayload = { nro_identificacion: cedula, password };
+      try {
+        const res = await fetch(`${apiBase}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(loginPayload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          feedback.textContent = (data && (data.message || data.error)) || `No se pudo iniciar sesión (${res.status}).`;
+          return;
+        }
+        const token = data && data.data && data.data.token;
+        if (!token) {
+          feedback.textContent = 'La API respondió, pero no trajo token.';
+          return;
+        }
+        setToken(token);
+        feedback.textContent = 'Listo. Ya puedes probar las funciones que requieren sesión.';
+        const loginBody = document.querySelector('#login-body');
+        if (loginBody) {
+          loginBody.value = JSON.stringify(loginPayload, null, 2);
+        }
+      } catch (err) {
+        feedback.textContent = `Error de red: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Obtener acceso';
+      }
+    }
+
+    /* Drawer */
+    const drawer = $('#drawer');
+    const backdrop = $('#drawerBackdrop');
+
+    function openDrawer() {
+      backdrop.hidden = false;
+      requestAnimationFrame(() => {
+        backdrop.classList.add('open');
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+      });
+    }
+
+    function closeDrawer() {
+      backdrop.classList.remove('open');
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      setTimeout(() => { backdrop.hidden = true; }, 220);
+    }
+
+    function bindNav() {
+      $('#menuBtn').addEventListener('click', openDrawer);
+      $('#mobileMenuLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        openDrawer();
+      });
+      backdrop.addEventListener('click', closeDrawer);
+      $all('.toc-list a, .sidebar a, .mobile-nav a[href^="#"]').forEach((a) => {
+        a.addEventListener('click', () => closeDrawer());
+      });
+
+      const sections = ['empezar', 'sesion', 'salud', 'auth', 'perfil', 'historia', 'documentos', 'citas', 'recordatorios', 'ayuda', 'glosario', 'rendimiento'];
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          $all('.sidebar a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+          const map = {
+            empezar: 'empezar',
+            sesion: 'sesion',
+            salud: 'endpoints',
+            auth: 'endpoints',
+            perfil: 'endpoints',
+            historia: 'endpoints',
+            documentos: 'endpoints',
+            citas: 'endpoints',
+            recordatorios: 'endpoints',
+            ayuda: 'endpoints',
+            glosario: 'glosario',
+            rendimiento: 'glosario',
+          };
+          const nav = map[id] || 'endpoints';
+          $all('.mobile-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
+        });
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 });
+
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    }
+
+    function init() {
+      renderEndpoints();
+      bindNav();
+
+      const savedToken = localStorage.getItem(TOKEN_KEY) || '';
+      const savedCedula = localStorage.getItem(CEDULA_KEY) || '';
+      $('#tokenInput').value = savedToken;
+      if (savedCedula) $('#cedula').value = savedCedula;
+      updateTokenStatus();
+
+      $('#tokenInput').addEventListener('input', () => setToken($('#tokenInput').value));
+      $('#loginBtn').addEventListener('click', quickLogin);
+      $('#clearTokenBtn').addEventListener('click', () => {
+        setToken('');
+        $('#loginFeedback').textContent = 'Sesión borrada en este navegador.';
+      });
+      $('#cedula').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') quickLogin();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

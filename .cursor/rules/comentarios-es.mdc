@@ -1,0 +1,30 @@
+---
+description: Comentarios en español, claros y amigables, en todo el código del proyecto
+globs: src/**/*
+alwaysApply: true
+---
+
+# Comentarios en español
+
+Al escribir o modificar código en este proyecto:
+
+- Agrega comentarios **siempre en español**.
+- Usa un tono **amigable y legible**, como si explicaras el código a un compañero de equipo.
+- Comenta el **propósito** de cada archivo, función o bloque relevante (no lo obvio).
+- En controladores, indica: tabla, endpoint, paginación y lógica especial (cálculos, alias SQL, formatos de fecha).
+- En rutas, indica la ruta HTTP que expone.
+- En config/middleware, explica qué configura y por qué importa.
+- Evita comentarios redundantes que repitan lo que el código ya dice.
+
+Ejemplo de buen comentario:
+
+```javascript
+// La edad (age) se calcula en SQL a partir de birth_date (formato DD/MM/YYYY).
+```
+
+Ejemplo de comentario innecesario:
+
+```javascript
+// Incrementa i en 1
+i++;
+```
