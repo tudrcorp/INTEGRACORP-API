@@ -340,7 +340,7 @@ Partir siempre de `.env.example`. **Nunca** commitear `.env`.
 | `INTEGRACORP_URL`, `INTEGRACORP_STORAGE_BASE_URL`, `INTEGRACORP_DOWNLOAD_TIMEOUT_MS` | docs remotos / OS |
 | `WHATSAPP_WORKER` | marca worker con cola |
 | `MAIL_*` / aliases `SMTP_*` | Nodemailer |
-| `EMAIL_BATCH_CONCURRENCY`, `EMAIL_MAX_IMAGE_SIZE` | campañas mail |
+| `EMAIL_BATCH_CONCURRENCY` (tope 1), `EMAIL_SEND_PAUSE_MS` (1500), `EMAIL_MAX_IMAGE_SIZE` | campañas mail (Gmail: 1 a 1) |
 | `ULTRAMSG_API_URL`, `ULTRAMSG_INSTANCE_ID`, `ULTRAMSG_TOKEN` | WhatsApp |
 | `ULTRAMSG_MAX_BATCH_SIZE` (50), `ULTRAMSG_MESSAGE_DELAY_MS` (4500), priorities | anti-ban |
 | `EMAIL_MAX_MESSAGES_PER_CONNECTION` (100) | reciclado de conexión SMTP |
@@ -431,7 +431,7 @@ Muchas comparan mes actual vs anterior y series anuales; fechas con bounds `[sta
 | POST | `/api/emails/bulk` | `multipart/form-data` |
 
 Campos: `recipients` (JSON array o CSV), `copy`, `subject` (opc.), `image`, `logo`, `dry_run`.  
-Requiere al menos `copy` o `image`. Concurrencia vía `EMAIL_BATCH_CONCURRENCY`.
+Requiere al menos `copy` o `image`. El SMTP envía de a 1 correo con pausa `EMAIL_SEND_PAUSE_MS` (1,5 s); `EMAIL_BATCH_CONCURRENCY` está topeado a 1 para no saturar Gmail. Si el remitente queda bloqueado (cuota, auth, ancho de banda / cargas web), corta el lote y devuelve los pendientes en `failures[]`.
 
 ### Mensajería WhatsApp (API Key)
 

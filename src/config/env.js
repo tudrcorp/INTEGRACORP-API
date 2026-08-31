@@ -126,7 +126,9 @@ const env = {
     password: process.env.MAIL_PASSWORD || process.env.SMTP_PASSWORD || '',
     from: buildMailFrom(),
   },
-  emailBatchConcurrency: Number(process.env.EMAIL_BATCH_CONCURRENCY) || 2,
+  // Tope 1: Gmail/Workspace corta por ancho de banda si hay envíos en paralelo.
+  emailBatchConcurrency: Math.min(Math.max(Number(process.env.EMAIL_BATCH_CONCURRENCY) || 1, 1), 1),
+  emailSendPauseMs: Math.max(0, Number(process.env.EMAIL_SEND_PAUSE_MS) || 1500),
   emailMaxImageSize: Number(process.env.EMAIL_MAX_IMAGE_SIZE) || 10 * 1024 * 1024,
 
   ultramsg: {

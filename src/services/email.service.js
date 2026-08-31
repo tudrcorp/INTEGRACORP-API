@@ -38,7 +38,13 @@ function isSenderBlockedError(error) {
     response.includes('daily user sending limit') ||
     response.includes('sending limit exceeded') ||
     response.includes('too many login attempts') ||
-    response.includes('invalid login')
+    response.includes('invalid login') ||
+    response.includes('bandwidth') ||
+    response.includes('ancho de banda') ||
+    response.includes('unusual usage') ||
+    response.includes('uso inusual') ||
+    response.includes('web upload') ||
+    response.includes('cargas por medio de la web')
   );
 }
 
@@ -134,14 +140,14 @@ function getTransporter() {
     throw error;
   }
 
-  const maxConnections = Math.min(Math.max(env.emailBatchConcurrency, 1), 3);
+  const maxConnections = 1;
 
   transporter = nodemailer.createTransport({
     pool: true,
     maxConnections,
     maxMessages: Number(process.env.EMAIL_MAX_MESSAGES_PER_CONNECTION) || 100,
     rateDelta: 1000,
-    rateLimit: maxConnections,
+    rateLimit: 1,
     host: env.smtp.host,
     port: env.smtp.port,
     secure: env.smtp.secure,
@@ -276,7 +282,8 @@ async function sendBulkEmails({ recipients, subject, copy, imageFile, logoFile }
   const attachments = buildAttachments(logoFile, imageFile);
   const html = buildHtmlBody(copy, Boolean(imageFile));
   const text = buildTextBody(copy);
-  const concurrency = Math.min(Math.max(env.emailBatchConcurrency, 1), 3);
+  const concurrency = 1;
+  const pauseMs = Math.max(0, Number(env.emailSendPauseMs) || 1500);
 
   const failures = [];
   let sent = 0;
@@ -332,10 +339,11 @@ async function sendBulkEmails({ recipients, subject, copy, imageFile, logoFile }
       break;
     }
 
-    // Pequeña pausa entre lotes para no saturar Gmail/SMTP.
-    if (index + concurrency < recipients.length) {
+    // Pausa entre correos: Gmail Workspace corta por ancho de banda si el lote
+    // sale en ráfaga (HTML + logo/imagen por destinatario).
+    if (index + concurrency < recipients.length && pauseMs > 0) {
       await new Promise((resolve) => {
-        setTimeout(resolve, 350);
+        setTimeout(resolve, pauseMs);
       });
     }
   }
@@ -357,4 +365,5 @@ module.exports = {
   resetTransporter,
   interpretSendMailResult,
   formatSmtpRejection,
+  isSenderBlockedError,
 };
