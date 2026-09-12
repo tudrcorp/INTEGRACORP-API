@@ -1,11 +1,16 @@
-// Rutas de envío masivo de correos: POST /api/emails/bulk
+// Rutas de correo: bulk (Transactional/SMTP), campañas Marketing y webhooks.
 const { Router } = require('express');
-const { sendBulkEmailCampaign } = require('../controllers/email.controller');
+const {
+  sendBulkEmailCampaign,
+  sendMarketingCampaign,
+  showMarketingCampaign,
+  mailchimpStatus,
+  listEmailEvents,
+} = require('../controllers/email.controller');
 const { uploadCampaignFiles } = require('../middleware/upload');
 
 const router = Router();
 
-// Multer procesa la imagen; errores de tamaño se manejan aquí.
 function handleUpload(req, res, next) {
   uploadCampaignFiles(req, res, (error) => {
     if (!error) {
@@ -29,5 +34,9 @@ function handleUpload(req, res, next) {
 }
 
 router.post('/bulk', handleUpload, sendBulkEmailCampaign);
+router.post('/campaigns', sendMarketingCampaign);
+router.get('/campaigns/:campaignId', showMarketingCampaign);
+router.get('/mailchimp/status', mailchimpStatus);
+router.get('/events', listEmailEvents);
 
 module.exports = router;

@@ -6,14 +6,15 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
     fileSize: env.emailMaxImageSize,
-    files: 2,
+    files: 3,
   },
 });
 
-// Campos opcionales "logo" e "image" en multipart/form-data.
+// Campos opcionales "logo", "image" y "attachment" en multipart/form-data.
 const uploadCampaignFiles = upload.fields([
   { name: 'logo', maxCount: 1 },
   { name: 'image', maxCount: 1 },
+  { name: 'attachment', maxCount: 1 },
 ]);
 
 module.exports = { uploadCampaignFiles };

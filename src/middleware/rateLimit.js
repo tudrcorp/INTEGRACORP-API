@@ -9,6 +9,11 @@ const apiLimiter = rateLimit({
   max: env.rateLimit.max,
   standardHeaders: true,
   legacyHeaders: false,
+  skip(req) {
+    const url = req.originalUrl || req.url || '';
+
+    return url.includes('/emails/mailchimp/webhook');
+  },
   message: {
     success: false,
     error: 'Demasiadas peticiones. Intenta de nuevo en unos segundos.',

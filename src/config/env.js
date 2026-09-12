@@ -52,6 +52,16 @@ function resolveRequireTls() {
   return encryption === 'tls';
 }
 
+function resolveEmailProvider() {
+  const raw = String(process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
+
+  if (raw === 'smtp' || raw === 'mailchimp') {
+    return raw;
+  }
+
+  return process.env.MAILCHIMP_TRANSACTIONAL_API_KEY ? 'mailchimp' : 'smtp';
+}
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction: (process.env.NODE_ENV || 'development') === 'production',
@@ -126,6 +136,27 @@ const env = {
     password: process.env.MAIL_PASSWORD || process.env.SMTP_PASSWORD || '',
     from: buildMailFrom(),
   },
+  emailProvider: resolveEmailProvider(),
+  mailchimp: {
+    apiKey: String(process.env.MAILCHIMP_API_KEY || '').trim(),
+    serverPrefix: String(process.env.MAILCHIMP_SERVER_PREFIX || '').trim(),
+    audienceId: String(process.env.MAILCHIMP_AUDIENCE_ID || '').trim(),
+    fromName: String(process.env.MAILCHIMP_FROM_NAME || process.env.MAIL_FROM_NAME || 'TU DR. GROUP').replace(
+      /"/g,
+      ''
+    ),
+    fromEmail: String(
+      process.env.MAILCHIMP_FROM_EMAIL || process.env.MAIL_FROM_ADDRESS || ''
+    ).trim(),
+    replyTo: String(
+      process.env.MAILCHIMP_REPLY_TO ||
+        process.env.MAILCHIMP_FROM_EMAIL ||
+        process.env.MAIL_FROM_ADDRESS ||
+        ''
+    ).trim(),
+    transactionalApiKey: String(process.env.MAILCHIMP_TRANSACTIONAL_API_KEY || '').trim(),
+    webhookSecret: String(process.env.MAILCHIMP_WEBHOOK_SECRET || '').trim(),
+  },
   // Tope 1: Gmail/Workspace corta por ancho de banda si hay envíos en paralelo.
   emailBatchConcurrency: Math.min(Math.max(Number(process.env.EMAIL_BATCH_CONCURRENCY) || 1, 1), 1),
   emailSendPauseMs: Math.max(0, Number(process.env.EMAIL_SEND_PAUSE_MS) || 1500),
@@ -139,6 +170,12 @@ const env = {
     messageDelayMs: Number(process.env.ULTRAMSG_MESSAGE_DELAY_MS) || 4500,
     defaultPriority: Number(process.env.ULTRAMSG_DEFAULT_PRIORITY) || 10,
     testPriority: Number(process.env.ULTRAMSG_TEST_PRIORITY) || 0,
+  },
+
+  qualitySurvey: {
+    formUrl:
+      String(process.env.QUALITY_SURVEY_FORM_URL || '').trim() ||
+      'https://forms.gle/5BwEtmETuFKtzcHK6',
   },
 
   // En cluster, solo el worker marcado procesa colas WhatsApp in-memory.

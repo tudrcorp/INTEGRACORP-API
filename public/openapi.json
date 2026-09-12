@@ -286,8 +286,8 @@
     "/api/emails/bulk": {
       "post": {
         "tags": ["Correos"],
-        "summary": "Enviar correos masivos",
-        "description": "Programa el envío de una campaña de correo; `dry_run` permite validarla sin enviarla.",
+        "summary": "Enviar correos transaccionales",
+        "description": "Cumpleaños, invitaciones y pruebas. Con EMAIL_PROVIDER=mailchimp usa Mandrill; con smtp, Gmail. `dry_run` valida sin enviar.",
         "security": [{ "ApiKeyAuth": [] }],
         "requestBody": {
           "required": true,
@@ -295,19 +295,92 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": ["recipients", "subject"],
+                "required": ["recipients"],
                 "properties": {
-                  "recipients": { "type": "string", "description": "Destinatarios, según el formato admitido por el servicio." },
-                  "copy": { "type": "string", "description": "Destinatarios en copia opcionales." },
+                  "recipients": { "type": "string", "description": "JSON array o CSV de correos." },
+                  "copy": { "type": "string", "description": "HTML o texto del cuerpo." },
                   "subject": { "type": "string", "example": "Información importante" },
                   "image": { "type": "string", "format": "binary" },
                   "logo": { "type": "string", "format": "binary" },
+                  "attachment": { "type": "string", "format": "binary" },
                   "dry_run": { "type": "boolean", "default": false }
                 }
               }
             }
           }
         },
+        "responses": { "200": { "$ref": "#/components/responses/Success" }, "207": { "$ref": "#/components/responses/Success" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "502": { "$ref": "#/components/responses/Success" } }
+      }
+    },
+    "/api/emails/campaigns": {
+      "post": {
+        "tags": ["Correos"],
+        "summary": "Enviar campaña Mailchimp Marketing",
+        "description": "Sincroniza contactos, crea un segmento estático y envía una campaña regular.",
+        "security": [{ "ApiKeyAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["recipients", "copy", "subject"],
+                "properties": {
+                  "recipients": { "type": "array", "items": { "type": "string" } },
+                  "copy": { "type": "string" },
+                  "subject": { "type": "string" },
+                  "title": { "type": "string" },
+                  "dry_run": { "type": "boolean", "default": false }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "$ref": "#/components/responses/Success" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "422": { "$ref": "#/components/responses/Success" } }
+      }
+    },
+    "/api/emails/campaigns/{campaignId}": {
+      "get": {
+        "tags": ["Correos"],
+        "summary": "Reporte de campaña Mailchimp",
+        "security": [{ "ApiKeyAuth": [] }],
+        "parameters": [{ "name": "campaignId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "$ref": "#/components/responses/Success" }, "401": { "$ref": "#/components/responses/Unauthorized" } }
+      }
+    },
+    "/api/emails/mailchimp/status": {
+      "get": {
+        "tags": ["Correos"],
+        "summary": "Estado de Mailchimp",
+        "security": [{ "ApiKeyAuth": [] }],
+        "responses": { "200": { "$ref": "#/components/responses/Success" }, "401": { "$ref": "#/components/responses/Unauthorized" } }
+      }
+    },
+    "/api/emails/events": {
+      "get": {
+        "tags": ["Correos"],
+        "summary": "Eventos de webhook Mailchimp",
+        "security": [{ "ApiKeyAuth": [] }],
+        "parameters": [
+          { "name": "email", "in": "query", "schema": { "type": "string" } },
+          { "name": "campaign_id", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "$ref": "#/components/responses/Success" }, "401": { "$ref": "#/components/responses/Unauthorized" } }
+      }
+    },
+    "/api/emails/mailchimp/webhook": {
+      "get": {
+        "tags": ["Correos"],
+        "summary": "Verificación del webhook Mailchimp",
+        "description": "Mailchimp hace GET para validar la URL. Requiere ?secret=",
+        "parameters": [{ "name": "secret", "in": "query", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "$ref": "#/components/responses/Success" }, "401": { "$ref": "#/components/responses/Unauthorized" } }
+      },
+      "post": {
+        "tags": ["Correos"],
+        "summary": "Webhook Mailchimp / Mandrill",
+        "description": "Público con ?secret=MAILCHIMP_WEBHOOK_SECRET. Recibe unsub/bounce/reject.",
+        "parameters": [{ "name": "secret", "in": "query", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "$ref": "#/components/responses/Success" }, "401": { "$ref": "#/components/responses/Unauthorized" } }
       }
     },

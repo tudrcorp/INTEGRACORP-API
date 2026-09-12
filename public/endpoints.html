@@ -97,12 +97,16 @@ curl -sS "<span data-base></span>/api/affiliates?page=1" \
         <section class="doc-section" id="guias">
           <p class="section-label">06 · CASOS DE USO</p><h2>Guías detalladas</h2>
           <div class="guide-grid">
-            <article class="card"><h3>Correos bulk</h3><p>Envía <code>multipart/form-data</code> a <code>POST /api/emails/bulk</code>. Incluye <code>recipients</code> y al menos <code>copy</code> o <code>image</code>; <code>subject</code> es opcional. Usa <code>dry_run=true</code> para validar sin entregar correos.</p><pre class="code">curl -X POST "<span data-base></span>/api/emails/bulk" \
+            <article class="card"><h3>Correos bulk (Transactional)</h3><p>Envía <code>multipart/form-data</code> a <code>POST /api/emails/bulk</code> para cumpleaños, invitaciones y pruebas. Incluye <code>recipients</code> y al menos <code>copy</code> o <code>image</code>. Con <code>EMAIL_PROVIDER=mailchimp</code> entrega Mandrill; con <code>smtp</code> usa Gmail. <code>dry_run=true</code> valida sin enviar.</p><pre class="code">curl -X POST "<span data-base></span>/api/emails/bulk" \
   -H "X-API-Key: TU_API_KEY" \
   -F 'recipients=["cliente@ejemplo.com"]' \
   -F 'subject=Información Integracorp' \
   -F 'copy=Mensaje de prueba' \
-  -F 'dry_run=true'</pre><p><strong>Respuestas:</strong> <code>200</code> envío/procesamiento exitoso, <code>400</code> destinatarios o campos inválidos, <code>502</code> fallo del proveedor SMTP.</p></article>
+  -F 'dry_run=true'</pre><p><strong>Respuestas:</strong> <code>200</code> aceptado, <code>207</code> parcial, <code>400</code> inválido, <code>502</code> fallo del proveedor.</p></article>
+            <article class="card"><h3>Campañas Mailchimp (masivas)</h3><p>Las notificaciones masivas van a <code>POST /api/emails/campaigns</code> (JSON): sincroniza contactos a la Audience, crea un segmento estático y envía una campaña. El HTML debe incluir <code>*|UNSUB|*</code> y dirección física.</p><pre class="code">curl -X POST "<span data-base></span>/api/emails/campaigns" \
+  -H "X-API-Key: TU_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"recipients":["a@ejemplo.com"],"subject":"Campaña","copy":"&lt;p&gt;Hola&lt;/p&gt;&lt;p&gt;*|UNSUB|*&lt;/p&gt;"}'</pre><p>Consulta el reporte con <code>GET /api/emails/campaigns/{id}</code>. El webhook público es <code>POST /api/emails/mailchimp/webhook?secret=...</code>.</p></article>
             <article class="card"><h3>WhatsApp</h3><p>Consulta la disponibilidad con <code>GET /api/notifications/whatsapp/status</code>. Para lotes, <code>POST /api/notifications/mass/send-batch</code> recibe hasta 50 destinatarios y responde <code>202 Accepted</code> cuando el lote queda en cola.</p><pre class="code">{
   "channel": "whatsapp",
   "recipients": ["584120000000", "584140000000"],

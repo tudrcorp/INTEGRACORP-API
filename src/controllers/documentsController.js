@@ -45,12 +45,22 @@ function pipeRemoteDownload(remoteUrl, downloadName, res) {
       return;
     }
 
+    const host = parsed.hostname.toLowerCase();
+    const isLocalHost =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      host.endsWith('.test') ||
+      host.endsWith('.local');
+
     const transport = parsed.protocol === 'http:' ? http : https;
     const request = transport.get(
       remoteUrl,
       {
         timeout: env.integracorp.downloadTimeoutMs,
         headers: { Accept: '*/*' },
+        // Herd/.test usa certificados locales no firmados por CA pública.
+        rejectUnauthorized: !isLocalHost,
       },
       (upstream) => {
         if (upstream.statusCode && upstream.statusCode >= 300 && upstream.statusCode < 400 && upstream.headers.location) {

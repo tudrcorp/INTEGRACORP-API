@@ -6,6 +6,10 @@ const healthRoutes = require('./health.routes');
 const endpointsRoutes = require('./endpoints.routes');
 const metricsRoutes = require('./metrics.routes');
 const emailRoutes = require('./email.routes');
+const {
+  handleMailchimpWebhook,
+  handleMailchimpWebhookGet,
+} = require('../controllers/email.controller');
 const notificationsRoutes = require('./notifications.routes');
 const affiliatesRoutes = require('./affiliates.routes');
 const affiliateCorporatesRoutes = require('./affiliateCorporates.routes');
@@ -32,6 +36,8 @@ const router = Router();
 
 // Públicos
 router.use('/health', healthRoutes);
+router.get('/emails/mailchimp/webhook', handleMailchimpWebhookGet);
+router.post('/emails/mailchimp/webhook', handleMailchimpWebhook);
 
 // Internos: requieren X-API-Key
 router.use('/endpoints', requireApiKey, endpointsRoutes);

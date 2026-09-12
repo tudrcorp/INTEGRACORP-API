@@ -275,8 +275,7 @@ function buildAttachments(logoFile, imageFile) {
   return attachments;
 }
 
-// Envía correos en lotes pequeños con reintento ante cortes SMTP.
-async function sendBulkEmails({ recipients, subject, copy, imageFile, logoFile }) {
+async function sendSmtpEmails({ recipients, subject, copy, imageFile, logoFile }) {
   await verifySmtpConnection();
 
   const attachments = buildAttachments(logoFile, imageFile);
@@ -359,8 +358,19 @@ async function sendBulkEmails({ recipients, subject, copy, imageFile, logoFile }
   };
 }
 
+async function sendBulkEmails(options) {
+  if (env.emailProvider === 'mailchimp') {
+    const { sendTransactionalEmails } = require('./emailTransactional.service');
+
+    return sendTransactionalEmails(options);
+  }
+
+  return sendSmtpEmails(options);
+}
+
 module.exports = {
   sendBulkEmails,
+  sendSmtpEmails,
   verifySmtpConnection,
   resetTransporter,
   interpretSendMailResult,

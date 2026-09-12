@@ -6,7 +6,8 @@ const { query, resolveStoragePath } = require('../config/database');
 const cache = require('../cache/memoryCache');
 const env = require('../config/env');
 const { parseJsonArray } = require('../utils/jsonFields');
-const { badRequest, forbidden, notFound } = require('../utils/errors');
+const { badRequest, notFound } = require('../utils/errors');
+const qualitySurveyService = require('./qualitySurveyService');
 
 function integracorpStorageBaseUrl() {
   if (env.integracorp.storageBaseUrl) {
@@ -498,7 +499,7 @@ async function buildDocumentsPayload(patient) {
   const patientId = patient.id;
   const maps = await getCatalogMaps();
 
-  const [cases, consultations, generalDocuments] = await Promise.all([
+  const [cases, consultations, generalDocuments, completedSurveyCaseIds] = await Promise.all([
     query(
       `SELECT id, code, status, reason, telemedicine_doctor_id, telemedicine_patient_id,
               created_at, updated_at
@@ -516,6 +517,7 @@ async function buildDocumentsPayload(patient) {
       { patientId }
     ),
     generalPatientDocuments(patientId),
+    qualitySurveyService.completedCaseIds(patientId).catch(() => new Set()),
   ]);
 
   const consultationsByCase = new Map();
@@ -569,6 +571,7 @@ async function buildDocumentsPayload(patient) {
       services_label: services.length ? services.join(', ') : 'Sin servicio registrado',
       documents,
       document_count: documents.length,
+      quality_survey_completed: completedSurveyCaseIds.has(Number(caseRow.id)),
     };
   });
 
@@ -686,7 +689,7 @@ async function resolveDownload(patient, source, id) {
 
   if (source === 'patient_upload') {
     const rows = await query(
-      `SELECT id, document_name, stored_filename
+      `SELECT id, document_name, stored_filename, telemedicine_case_id
        FROM telemedicine_patient_uploaded_documents
        WHERE id = :id AND telemedicine_patient_id = :patientId
        LIMIT 1`,
@@ -696,6 +699,8 @@ async function resolveDownload(patient, source, id) {
     if (!doc) {
       throw notFound('Documento no encontrado');
     }
+
+    await qualitySurveyService.assertCompletedForCase(patient.id, doc.telemedicine_case_id);
 
     const relative = `portal-patient-documents/${patient.id}/${doc.stored_filename}`;
     const absolute = resolveStoragePath(relative);
@@ -714,7 +719,7 @@ async function resolveDownload(patient, source, id) {
 
   if (source === 'telemedicine_document') {
     const rows = await query(
-      `SELECT id, name
+      `SELECT id, name, telemedicine_case_id
        FROM telemedicine_documents
        WHERE id = :id AND telemedicine_patient_id = :patientId
        LIMIT 1`,
@@ -724,6 +729,8 @@ async function resolveDownload(patient, source, id) {
     if (!doc) {
       throw notFound('Documento no encontrado');
     }
+
+    await qualitySurveyService.assertCompletedForCase(patient.id, doc.telemedicine_case_id);
 
     const relative = `telemedicina-doc/${String(doc.name).replace(/^\/+/, '')}`;
     return resolveLocalOrRemote(relative, path.basename(String(doc.name)));
@@ -743,6 +750,8 @@ async function resolveDownload(patient, source, id) {
   if (!match) {
     throw notFound('Documento no encontrado');
   }
+
+  await qualitySurveyService.assertCompletedForCase(patient.id, match.case_id);
 
   return resolveLocalOrRemote(
     match.file_path,

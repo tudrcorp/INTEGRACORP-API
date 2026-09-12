@@ -26,7 +26,7 @@ Stack de dependencias principales:
 
 - `express`, `cors`, `helmet`, `compression`
 - `mysql2`, `dotenv`, `jsonwebtoken`
-- `multer` (uploads), `nodemailer` (SMTP/Gmail), `pdfkit` (PDF historia clínica)
+- `multer` (uploads), `nodemailer` (SMTP/Gmail rollback), `@mailchimp/mailchimp_marketing`, `@mailchimp/mailchimp_transactional`, `pdfkit` (PDF historia clínica)
 - `express-rate-limit`, `uuid`
 - Dev: `nodemon`
 
@@ -38,7 +38,7 @@ La API sirve a varios productos internos de **TuDrGroup / Integracorp**:
 
 1. **Salud operativa** — healthchecks para load balancers y monitoreo.
 2. **Métricas (INTEGRACORP Metrics)** — KPIs de dashboard Venezuela, corretaje (agentes/agencias), cotizaciones, administración (ventas USD/VES) y afiliaciones.
-3. **Correos masivos** — campañas multipart (texto + imagen + logo) vía SMTP.
+3. **Correos** — híbrido Mailchimp: campañas Marketing (`POST /api/emails/campaigns`) y transaccionales Mandrill (`POST /api/emails/bulk`). Rollback SMTP/Gmail con `EMAIL_PROVIDER=smtp`.
 4. **WhatsApp (Ultramsg)** — estado, envíos unitarios, lotes anti-ban y pruebas de cumpleaños/eventos.
 5. **Recursos / listados** — afiliados, agencias, agentes, RRHH, telemedicina, proveedores, viajes (paginados).
 6. **Portal del Paciente** — login JWT (cédula + clave), perfil, historia clínica (+ PDF), documentos, casos, citas operativas, recordatorios y ayuda/operaciones.
@@ -339,11 +339,16 @@ Partir siempre de `.env.example`. **Nunca** commitear `.env`.
 | `STORAGE_ROOT`, `STORAGE_EXTRA_ROOTS`, `UPLOAD_MAX_BYTES` | archivos portal |
 | `INTEGRACORP_URL`, `INTEGRACORP_STORAGE_BASE_URL`, `INTEGRACORP_DOWNLOAD_TIMEOUT_MS` | docs remotos / OS |
 | `WHATSAPP_WORKER` | marca worker con cola |
-| `MAIL_*` / aliases `SMTP_*` | Nodemailer |
-| `EMAIL_BATCH_CONCURRENCY` (tope 1), `EMAIL_SEND_PAUSE_MS` (1500), `EMAIL_MAX_IMAGE_SIZE` | campañas mail (Gmail: 1 a 1) |
+| `MAIL_*` / aliases `SMTP_*` | Nodemailer (solo si `EMAIL_PROVIDER=smtp`) |
+| `EMAIL_PROVIDER` (`mailchimp` \| `smtp`) | proveedor de `/api/emails/bulk` |
+| `MAILCHIMP_API_KEY`, `MAILCHIMP_SERVER_PREFIX`, `MAILCHIMP_AUDIENCE_ID` | Marketing API (campañas) |
+| `MAILCHIMP_FROM_NAME`, `MAILCHIMP_FROM_EMAIL`, `MAILCHIMP_REPLY_TO` | remitente de campañas y Mandrill |
+| `MAILCHIMP_TRANSACTIONAL_API_KEY` | Mandrill (`/api/emails/bulk`) |
+| `MAILCHIMP_WEBHOOK_SECRET` | `POST /api/emails/mailchimp/webhook?secret=` |
+| `EMAIL_BATCH_CONCURRENCY` (tope 1), `EMAIL_SEND_PAUSE_MS` (1500), `EMAIL_MAX_IMAGE_SIZE` | solo SMTP |
+| `EMAIL_MAX_MESSAGES_PER_CONNECTION` (100) | reciclado de conexión SMTP |
 | `ULTRAMSG_API_URL`, `ULTRAMSG_INSTANCE_ID`, `ULTRAMSG_TOKEN` | WhatsApp |
 | `ULTRAMSG_MAX_BATCH_SIZE` (50), `ULTRAMSG_MESSAGE_DELAY_MS` (4500), priorities | anti-ban |
-| `EMAIL_MAX_MESSAGES_PER_CONNECTION` (100) | reciclado de conexión SMTP |
 | `PUBLIC_STORAGE_BASE_URL` | fallback de `INTEGRACORP_STORAGE_BASE_URL` |
 | `INTEGRACORP_APP_PATH`, `PHP_BINARY` | Laravel de Integracorp para regenerar PDF de órdenes (ver §5.1) |
 
@@ -424,14 +429,22 @@ gana el catálogo (`grep -n "ruta:" src/config/endpointsCatalog.js`) y `src/rout
 Patrón de respuesta de métricas: `{ success, data, meta: { module, source, date_field, definition, generated_at } }`.  
 Muchas comparan mes actual vs anterior y series anuales; fechas con bounds `[start, endExclusive)`.
 
-### Correos (API Key)
+### Correos (API Key salvo webhook)
 
-| Método | Ruta | Content-Type |
-|--------|------|--------------|
-| POST | `/api/emails/bulk` | `multipart/form-data` |
+| Método | Ruta | Content-Type | Proveedor |
+|--------|------|--------------|-----------|
+| POST | `/api/emails/bulk` | `multipart/form-data` | Transactional (Mandrill) o SMTP |
+| POST | `/api/emails/campaigns` | `application/json` | Marketing API |
+| GET | `/api/emails/campaigns/{id}` | — | reporte Marketing + webhooks |
+| GET | `/api/emails/mailchimp/status` | — | ping Marketing + Mandrill |
+| GET | `/api/emails/events` | — | eventos de webhook |
+| GET/POST | `/api/emails/mailchimp/webhook` | form/JSON | **público** con `?secret=` |
 
-Campos: `recipients` (JSON array o CSV), `copy`, `subject` (opc.), `image`, `logo`, `dry_run`.  
-Requiere al menos `copy` o `image`. El SMTP envía de a 1 correo con pausa `EMAIL_SEND_PAUSE_MS` (1,5 s); `EMAIL_BATCH_CONCURRENCY` está topeado a 1 para no saturar Gmail. Si el remitente queda bloqueado (cuota, auth, ancho de banda / cargas web), corta el lote y devuelve los pendientes en `failures[]`.
+`POST /bulk` campos: `recipients` (JSON array o CSV), `copy`, `subject` (opc.), `image`, `logo`, `attachment`, `dry_run`. Requiere al menos `copy` o `image`. Shape de respuesta para Laravel: `sent`, `total`, `success`, `failures[].email`.
+
+`POST /campaigns` body: `recipients`, `copy` (HTML con `*|UNSUB|*`), `subject`, `title`, `dry_run`. Sincroniza la Audience, crea un segmento estático y envía. Respuesta: `campaign_id`, `synced`, `sent`, `delivery: mailchimp_campaign`. Checklist fallido → `422`.
+
+Servicios: `email.service.js` (router smtp/mailchimp), `emailTransactional.service.js`, `mailchimpMarketing.service.js`, `mailchimpEventStore.js`.
 
 ### Mensajería WhatsApp (API Key)
 
